@@ -16,7 +16,7 @@ button,input,select,textarea{font:inherit;color:inherit}
 .lbox label{display:block;font-size:12px;font-weight:600;color:var(--sub);margin:14px 0 6px}
 .lbox select,.lbox input{width:100%;padding:12px 14px;border:1.5px solid var(--line);border-radius:12px;font-size:16px;background:#f8fafc;outline:none;transition:.15s}
 .lbox select:focus,.lbox input:focus{border-color:var(--pri);background:#fff;box-shadow:0 0 0 4px #4f46e51f}
-.ae{width:100%;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#f8fafc;font-size:13px}.ae:focus{border-color:var(--pri);background:#fff;outline:none}.pin{letter-spacing:14px;text-align:center;font-weight:700}.pinw{position:relative}.pinw .pin{padding-right:48px;padding-left:48px}.peye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;padding:6px;border-radius:8px;display:flex}.peye:hover{color:var(--pri);background:#eef2ff}.peye.on{color:var(--pri)}
+.ae{width:100%;padding:6px 8px;border:1.5px solid var(--line);border-radius:8px;background:#f8fafc;font-size:13px}.ae:focus{border-color:var(--pri);background:#fff;outline:none}#toast{position:fixed;left:50%;bottom:24px;transform:translateX(-50%) translateY(20px);background:#0f172a;color:#fff;padding:10px 18px;border-radius:12px;font-size:13px;opacity:0;pointer-events:none;transition:.2s;z-index:99;box-shadow:0 10px 30px #0004}#toast.on{opacity:1;transform:translateX(-50%)}#toast.bad{background:#e11d48}.pin{letter-spacing:14px;text-align:center;font-weight:700}.pinw{position:relative}.pinw .pin{padding-right:48px;padding-left:48px}.peye{position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#94a3b8;cursor:pointer;padding:6px;border-radius:8px;display:flex}.peye:hover{color:var(--pri);background:#eef2ff}.peye.on{color:var(--pri)}
 .btn{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;border:none;border-radius:12px;padding:11px 18px;cursor:pointer;font-weight:700;box-shadow:0 6px 16px #4f46e540;transition:.15s}
 .btn:hover{transform:translateY(-1px);box-shadow:0 10px 20px #4f46e550}
 .btn.sub{background:#fff;color:var(--pri);border:1.5px solid #c7d2fe;box-shadow:none}.btn.sm{padding:6px 12px;font-size:12px;border-radius:10px}
@@ -106,17 +106,17 @@ table.ov tr.hl-y td.rl{background:#fffbeb}table.ov tr.hl-r td.rl{background:#fff
 </style></head><body>
 
 <div id="login"><div class="lbox"><div class="logo">米</div>
-<h1>酒田米菓 売上・タスク管理</h1><p>試作版（データはこのブラウザ内にだけ保存されます）</p>
+<h1>酒田米菓 売上・タスク管理</h1><p>営業会議用（入力したデータは全員で共有されます）</p>
 <label>名前</label><select id="lname"></select>
 <label>PINコード（6桁）</label><div class="pinw"><input id="lpin" class="pin" type="password" inputmode="numeric" maxlength="6" autocomplete="off"><button type="button" id="peye" class="peye" aria-label="PINを表示" title="PINを表示"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg></button></div>
 <button class="btn" id="lbtn">ログイン</button><div class="err" id="lerr"></div>
-<div class="demo">試作版のPINは全員 <b>123456</b> です。5回続けて間違えると5分ロックされます。名前ごとに入力できる部門が違います（閲覧は全員が全部門）。</div>
+<div class="demo">PINは管理者から受け取ってください。5回続けて間違えると5分ロックされます。名前ごとに入力できる部門が違います（閲覧は全員が全部門）。一度ログインすると、このブラウザでは30日間ログインしたままになります。</div>
 </div></div>
 
 <div id="app" class="hidden">
 <aside class="sb"><div class="brand"><div class="logo">米</div><div>酒田米菓<small>売上・タスク管理｜61期</small></div></div>
 <nav id="nav"></nav><div class="me" id="who"></div></aside>
-<div class="content"><div class="proto">試作版：売上実績は「前年同月比 20261130.xlsx」、目標は61期シート、タスクは営業会議タスクから取り込んだ12/1時点の数字です。予測・タスクの変更はこのブラウザにだけ保存されます。</div><main id="main"></main></div>
+<div class="content"><div class="proto">売上実績は「前年同月比 20261130.xlsx」、目標は61期シートの数字です。予測・施策・概況・タスクの変更は全員で共有され、ほかの人の画面にも1分以内に反映されます。</div><main id="main"></main></div>
 </div>
 
 <script>
@@ -184,10 +184,23 @@ const TASKS0=[
  {id:14,t:"PB商品　販売大臣へ原価反映",bu:"企画部",d:["kikaku"],p:"村上",m:"2026/09/11",due:"2026-09-17",st:"完了",memo:""}];
 
 /* ===================== 状態 ===================== */
-const KEY="skb_proto_v4";
-let S=JSON.parse(localStorage.getItem(KEY)||"null")||{fc:{},txt:{},tasks:TASKS0,nextId:100,fail:0,lockUntil:0};
-DEPTS.forEach(d=>{if(!S.fc[d.id])S.fc[d.id]={1:d.fc};if(!S.txt[d.id])S.txt[d.id]={sak:d.sak,gai:d.gai}});
-const save=()=>localStorage.setItem(KEY,JSON.stringify(S));
+/* データはSupabase（全員で共有）。売上実績・目標・前年はこのファイルの中の数字 */
+const API="https://eylrzdknikvnauanjtof.supabase.co/rest/v1/rpc/",APIKEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5bHJ6ZGtuaWt2bmF1YW5qdG9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMzQzODMsImV4cCI6MjEwODcxMDM4M30.cfGSdX2u6_6YKQ1DX82vU12XxQeZI5lWmxCjZ4o3Kb4",TKEY="smt_token";
+let TOKEN=localStorage.getItem(TKEY)||null;
+let S={fc:{},txt:{},tasks:[]};
+function norm(){DEPTS.forEach(d=>{if(!S.fc[d.id])S.fc[d.id]={};if(!S.txt[d.id])S.txt[d.id]={sak:"",gai:""}});}norm();
+const save=()=>{};
+function toast(msg,bad){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);}t.textContent=msg;t.className=bad?"bad on":"on";clearTimeout(t._h);t._h=setTimeout(()=>t.className="",bad?5000:1600);}
+async function rpc(fn,args={}){let r;try{r=await fetch(API+fn,{method:"POST",headers:{apikey:APIKEY,Authorization:"Bearer "+APIKEY,"Content-Type":"application/json"},body:JSON.stringify(args)});}catch(e){toast("通信できませんでした。電波の良い所でもう一度お試しください。",true);throw e;}
+ const tx=await r.text();let j=null;try{j=tx?JSON.parse(tx):null}catch(e){}
+ if(!r.ok){const m=(j&&j.message)||tx;if(/SESSION_EXPIRED/.test(m)){localStorage.removeItem(TKEY);TOKEN=null;toast("ログインの期限が切れました。もう一度ログインしてください。",true);setTimeout(()=>location.reload(),1500);}else if(/FORBIDDEN/.test(m))toast("この部門は編集できません。",true);else toast("保存できませんでした（"+m+"）",true);throw new Error(m);}
+ return j;}
+async function loadState(){const j=await rpc("smt_state",{p_token:TOKEN});S.tasks=j.tasks||[];S.txt=j.txt||{};S.fc={};
+ Object.entries(j.fc||{}).forEach(([d,o])=>{S.fc[d]={};Object.entries(o).forEach(([k,v])=>S.fc[d][k]=v==null?null:Number(v)/1e6)});norm();
+ const me=j.me;ME={id:me.id,n:me.name,edit:me.edit,admin:me.admin};return j;}
+const busy=()=>{const a=document.activeElement;return a&&/INPUT|TEXTAREA|SELECT/.test(a.tagName)&&document.getElementById("main").contains(a);};
+async function refresh(){if(!TOKEN||!ME||busy())return;try{await loadState();if(!busy())render();}catch(e){}}
+setInterval(refresh,60000);document.addEventListener("visibilitychange",()=>{if(!document.hidden)refresh()});
 let ME=null,TAB="all",TF="open";
 
 /* ===================== 共通 ===================== */
@@ -200,6 +213,7 @@ const bar=r=>`<div class="bar"><i style="width:${Math.min(Math.max(r||0,0),1)*10
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const canEdit=id=>ME&&(ME.edit==="*"||ME.edit.includes(id));
 const deptOf=id=>DEPTS.find(d=>d.id===id);
+const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,"0")}/${String(t.getDate()).padStart(2,"0")}`};
 // 日割り：11/13時点。稼働日ベースではなく暦日の単純比
 // 稼働日数＝土日と祝日を除いた平日（会社独自の休業日は含めていない）
 const HOLIDAYS=["2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23"];
@@ -213,14 +227,18 @@ function tasksFor(id){const d=deptOf(id);return S.tasks.filter(t=>t.d.includes(i
 function openCount(list){const o=list.filter(t=>t.st!=="完了");return{open:o.length,over:o.filter(t=>due(t)[0]==="期限超過").length,week:o.filter(t=>due(t)[0]==="7日以内").length};}
 
 /* ===================== ログイン ===================== */
-const ls=document.getElementById("lname");USERS.forEach((u,i)=>ls.insertAdjacentHTML("beforeend",`<option value="${i}">${u.n}</option>`));
-document.getElementById("lbtn").onclick=()=>{
- const e=document.getElementById("lerr");if(Date.now()<S.lockUntil){e.textContent="ロック中です。しばらくしてからもう一度お試しください。";return;}
- const pin=document.getElementById("lpin").value;
- if(pin!=="123456"){S.fail++;if(S.fail>=5){S.lockUntil=Date.now()+5*60e3;S.fail=0;e.textContent="5回間違えたため5分間ロックしました。";}else e.textContent=`PINが違います（あと${5-S.fail}回でロック）`;save();return;}
- S.fail=0;save();ME=USERS[+ls.value];document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");
- document.getElementById("who").innerHTML=`<b>${esc(ME.n)}</b><span>${ME.edit==="*"?"全部門を編集可":ME.edit.length?"編集可："+ME.edit.map(i=>deptOf(i).name).join("・"):"閲覧のみ"}</span><button id="lo">ログアウト</button>`;
- document.getElementById("lo").onclick=()=>location.reload();render();};
+const ls=document.getElementById("lname");
+function enter(){document.getElementById("login").classList.add("hidden");document.getElementById("app").classList.remove("hidden");
+ document.getElementById("who").innerHTML=`<b>${esc(ME.n)}</b><span>${ME.edit==="*"?"全部門を編集可":ME.edit.length?"編集可："+ME.edit.map(i=>deptOf(i).name).join("・"):"閲覧のみ（全員タスクは編集可）"}</span><button id="mypin" style="margin-bottom:6px">PINを変更</button><button id="lo">ログアウト</button>`;
+ document.getElementById("lo").onclick=async()=>{try{await rpc("smt_logout",{p_token:TOKEN})}catch(e){}localStorage.removeItem(TKEY);location.reload()};
+ document.getElementById("mypin").onclick=()=>{TAB="mypin";render();window.scrollTo(0,0)};render();}
+(async()=>{try{const us=await rpc("smt_users");us.forEach(u=>ls.insertAdjacentHTML("beforeend",`<option value="${u.id}">${esc(u.name)}</option>`));const last=localStorage.getItem("smt_last");if(last)ls.value=last;}catch(e){document.getElementById("lerr").textContent="サーバーに接続できません。時間をおいて開き直してください。";}
+ if(TOKEN){try{await loadState();enter();}catch(e){localStorage.removeItem(TKEY);TOKEN=null;}}})();
+document.getElementById("lbtn").onclick=async()=>{
+ const e=document.getElementById("lerr");e.textContent="";const pin=document.getElementById("lpin").value.trim();if(!pin){e.textContent="PINを入力してください。";return;}
+ let j;try{j=await rpc("smt_login",{p_user:+ls.value,p_pin:pin});}catch(x){return;}
+ if(j.error){e.textContent=j.error==="BAD_PIN"?`PINが違います（あと${j.left}回でロック）`:j.error==="LOCKED_NOW"?"5回間違えたため5分間ロックしました。":j.error==="LOCKED"?"ロック中です。5分ほどおいてからもう一度お試しください。":"ログインできませんでした。";return;}
+ TOKEN=j.token;localStorage.setItem(TKEY,TOKEN);localStorage.setItem("smt_last",ls.value);try{await loadState();}catch(x){return;}enter();};
 document.getElementById("peye").onclick=function(){const i=document.getElementById("lpin"),on=i.type==="password";i.type=on?"text":"password";this.classList.toggle("on",on);this.setAttribute("aria-label",on?"PINを隠す":"PINを表示");this.title=on?"PINを隠す":"PINを表示";this.innerHTML=on?'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17.94 17.94A10.07 10.07 0 0 1 12 19c-7 0-11-7-11-7a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 7 11 7a18.5 18.5 0 0 1-2.16 3.19M14.12 14.12a3 3 0 1 1-4.24-4.24"/><line x1="1" y1="1" x2="23" y2="23"/></svg>':'<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7S1 12 1 12z"/><circle cx="12" cy="12" r="3"/></svg>';i.focus();};
 document.getElementById("lpin").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("lbtn").click()});
 
@@ -229,7 +247,7 @@ function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span
  DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;h+=`<span class="grp">${bu}</span>`}const r=stat(d).fr;h+=`<button data-t="${d.id}" class="${TAB===d.id?"on":""}">${d.name}<span class="dot" style="background:${col(r)}"></span></button>`});
  if(ME.admin)h+=`<span class="grp">管理</span><button data-t="admin" class="${TAB==="admin"?"on":""}">⚙️ 利用者・PIN</button>`;
  const n=document.getElementById("nav");n.innerHTML=h;n.querySelectorAll("button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();window.scrollTo(0,0)});}
-function render(){nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():pageDept(deptOf(TAB));bind();}
+function render(){nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():pageDept(deptOf(TAB));bind();}
 
 const OV={ // 61期シート「◇◇◇61期 目標＆ギャップ埋め一覧◇◇◇」上部の表とグラフ（円）
  tgt:[137750000,148350000,152650000,120250000,103150000,135250000,161850000,146250000,131650000,169350000,147350000,149450000],
@@ -362,20 +380,25 @@ function pageDept(d){
  <div class="src">「全員」のタスクと、${d.bu}共通（部門指定なし）のタスクも表示しています。</div></div>`;
  return h;}
 
-function pageAdmin(){let h=`<h2>利用者・PIN（管理者のみ）</h2><div class="meta">試作版のため、ここでの変更は保存されません。</div><div class="panel"><table><tr><th>名前</th><th>入力できる部門</th><th>PIN</th><th>状態</th><th></th></tr>`;
- USERS.forEach(u=>h+=`<tr><td>${esc(u.n)}</td><td>${u.edit==="*"?"全部門（管理者）":u.edit.length?u.edit.map(i=>deptOf(i).name).join("・"):"なし（閲覧のみ）"}</td><td>●●●●●●</td><td><span class="tag t-ok">有効</span></td><td><button class="btn sub sm">PINをリセット</button></td></tr>`);
- return h+`</table><div class="addrow"><input class="w" placeholder="追加する人の名前"><select><option>入力できる部門を選ぶ</option>${DEPTS.map(d=>`<option>${d.name}</option>`).join("")}</select><button class="btn sm">追加</button></div></div>`;}
+let ADM=null;
+function pageAdmin(){if(!ADM){rpc("smt_admin_users",{p_token:TOKEN}).then(j=>{ADM=j;render()});return `<h2>利用者・PIN（管理者のみ）</h2><div class="meta">読み込み中…</div>`;}
+ let h=`<h2>利用者・PIN（管理者のみ）</h2><div class="meta">「PINを発行」を押すと新しい6桁のPINが表示されます。その場で本人に伝えてください（あとから見ることはできません）。発行すると前のPINは使えなくなります。</div><div class="panel"><table><tr><th>名前</th><th>入力できる部門</th><th>PIN</th><th>状態</th><th></th></tr>`;
+ ADM.forEach(u=>h+=`<tr><td>${esc(u.name)}</td><td>${u.admin?"全部門（管理者）":u.edit.length?u.edit.map(i=>deptOf(i).name).join("・"):"なし（閲覧のみ）"}</td><td>${u.newPin?`<b style="font-size:18px;letter-spacing:4px;color:var(--pri)">${u.newPin}</b>`:u.hasPin?"●●●●●●":'<span class="tag t-wn">未発行</span>'}</td><td>${u.locked?'<span class="tag t-ng">ロック中</span>':'<span class="tag t-ok">有効</span>'}</td><td><button class="btn sub sm" data-rpin="${u.id}">PINを発行</button></td></tr>`);
+ return h+`</table><div class="src">利用者の追加や入力できる部門の変更は、Claudeに依頼してください。</div></div>`;}
+function pageMyPin(){return `<h2>PINの変更</h2><div class="panel" style="max-width:420px"><label class="meta">今のPIN</label><input id="op" class="ae" type="password" inputmode="numeric" maxlength="6"><label class="meta" style="display:block;margin-top:10px">新しいPIN（数字6桁）</label><input id="np1" class="ae" type="password" inputmode="numeric" maxlength="6"><label class="meta" style="display:block;margin-top:10px">新しいPIN（確認）</label><input id="np2" class="ae" type="password" inputmode="numeric" maxlength="6"><div style="margin-top:14px"><button class="btn sm" id="cpin">変更する</button></div><div class="err" id="cperr"></div></div>`;}
 
 function bind(){const m=document.getElementById("main");
  m.querySelectorAll("[data-go]").forEach(r=>r.onclick=()=>{TAB=r.dataset.go;render();window.scrollTo(0,0)});
  m.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{TF=b.dataset.tf;render()});
  const flash=()=>{const s=document.getElementById("sv");if(s){s.classList.remove("hidden");setTimeout(()=>s.classList.add("hidden"),1500)}};
- m.querySelectorAll("[data-fc]").forEach(i=>i.onchange=()=>{const v=i.value.trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));S.fc[TAB][i.dataset.fc]=v===""||isNaN(n)?null:n/1e6;save();render();flash()});
- m.querySelectorAll("[data-tx]").forEach(i=>i.onchange=()=>{S.txt[TAB][i.dataset.tx]=i.value;save()});
- m.querySelectorAll("[data-ae]").forEach(i=>i.onchange=()=>{const t=S.tasks.find(t=>t.id==i.dataset.ae);t[i.dataset.f]=i.value.trim();save();render()});
- m.querySelectorAll("[data-adel]").forEach(b=>b.onclick=()=>{const t=S.tasks.find(t=>t.id==b.dataset.adel);if(!t)return;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="もう一度押すと削除";return;}S.tasks=S.tasks.filter(x=>x!==t);save();render()});
- const ana=document.getElementById("ana");if(ana)ana.onclick=()=>{const t=document.getElementById("ant").value.trim();if(!t)return;S.tasks.push({id:S.nextId++,t,bu:"全員",d:[],p:document.getElementById("anp").value.trim(),m:"2026/12/01",due:document.getElementById("and").value,st:"未着手",memo:""});save();render();};
- m.querySelectorAll("[data-st]").forEach(i=>i.onchange=()=>{S.tasks.find(t=>t.id==i.dataset.st).st=i.value;save();render()});
+ m.querySelectorAll("[data-fc]").forEach(i=>i.onchange=async()=>{const v=i.value.trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));const val=v===""||isNaN(n)?null:n;const dep=TAB,k=+i.dataset.fc;S.fc[dep][k]=val==null?null:val/1e6;render();try{await rpc("smt_set_fc",{p_token:TOKEN,p_dept:dep,p_k:k,p_val:val});flash();}catch(e){refresh()}});
+ m.querySelectorAll("[data-tx]").forEach(i=>i.onchange=async()=>{const dep=TAB;S.txt[dep][i.dataset.tx]=i.value;try{await rpc("smt_set_txt",{p_token:TOKEN,p_dept:dep,p_field:i.dataset.tx,p_value:i.value});toast("保存しました");}catch(e){}});
+ m.querySelectorAll("[data-ae]").forEach(i=>i.onchange=async()=>{const t=S.tasks.find(t=>t.id==i.dataset.ae);t[i.dataset.f]=i.value.trim();render();try{await rpc("smt_task_update",{p_token:TOKEN,p_id:t.id,p_field:i.dataset.f,p_value:i.value.trim()});toast("保存しました");}catch(e){refresh()}});
+ m.querySelectorAll("[data-adel]").forEach(b=>b.onclick=async()=>{const t=S.tasks.find(t=>t.id==b.dataset.adel);if(!t)return;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="もう一度押すと削除";return;}S.tasks=S.tasks.filter(x=>x!==t);render();try{await rpc("smt_task_delete",{p_token:TOKEN,p_id:t.id});toast("削除しました");}catch(e){refresh()}});
+ const ana=document.getElementById("ana");if(ana)ana.onclick=async()=>{const t=document.getElementById("ant").value.trim();if(!t)return;ana.disabled=true;try{await rpc("smt_task_add",{p_token:TOKEN,p_t:t,p_bu:"全員",p_d:[],p_p:document.getElementById("anp").value.trim(),p_m:TODAYS(),p_due:document.getElementById("and").value});await loadState();render();toast("追加しました");}catch(e){ana.disabled=false}};
+ m.querySelectorAll("[data-st]").forEach(i=>i.onchange=async()=>{const t=S.tasks.find(t=>t.id==i.dataset.st);t.st=i.value;render();try{await rpc("smt_task_update",{p_token:TOKEN,p_id:t.id,p_field:"st",p_value:i.value});toast("保存しました");}catch(e){refresh()}});
+ m.querySelectorAll("[data-rpin]").forEach(b=>b.onclick=async()=>{if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="もう一度押すと発行";return;}const pin=await rpc("smt_admin_reset_pin",{p_token:TOKEN,p_user:+b.dataset.rpin});const u=ADM.find(x=>x.id==b.dataset.rpin);u.newPin=pin;u.hasPin=true;u.locked=false;render();});
+ const cp=document.getElementById("cpin");if(cp)cp.onclick=async()=>{const e=document.getElementById("cperr"),a=document.getElementById("np1").value,b2=document.getElementById("np2").value;if(!/^[0-9]{6}$/.test(a)){e.textContent="新しいPINは数字6桁にしてください。";return;}if(a!==b2){e.textContent="確認用のPINが一致しません。";return;}const j=await rpc("smt_change_pin",{p_token:TOKEN,p_old:document.getElementById("op").value,p_new:a});if(j.error){e.textContent=j.error==="BAD_PIN"?"今のPINが違います。":"変更できませんでした。";return;}toast("PINを変更しました");TAB="all";render();};
  const na=document.getElementById("na");if(na)na.onclick=()=>{const t=document.getElementById("nt").value.trim();if(!t)return;
-  const d=deptOf(TAB);S.tasks.push({id:S.nextId++,t,bu:d.bu,d:[TAB],p:document.getElementById("np").value.trim(),m:"2026/12/01",due:document.getElementById("nd").value,st:"未着手",memo:""});save();render();};}
+  const d=deptOf(TAB);na.disabled=true;rpc("smt_task_add",{p_token:TOKEN,p_t:t,p_bu:d.bu,p_d:[TAB],p_p:document.getElementById("np").value.trim(),p_m:TODAYS(),p_due:document.getElementById("nd").value}).then(async()=>{await loadState();render();toast("追加しました");}).catch(()=>{na.disabled=false});};}
 </script></body></html>
