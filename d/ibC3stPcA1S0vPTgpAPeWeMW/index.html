@@ -393,7 +393,7 @@ function taskPanel(d,ed){let h="";const list=tasksFor(d.id),c=openCount(list);
 function pageDev(){const d=DEV,ed=canEdit(d.id),tx=S.txt[d.id];
  const box=(k,title,ph)=>`<div class="panel"><h3>${title}</h3><textarea data-tx="${k}" ${ed?"":"disabled"} placeholder="${ph}" style="min-height:140px">${esc(tx[k]||"")}</textarea></div>`;
  let h=`<h2>開発</h2><div class="meta">開発部・売上の数字は持たない部門です。入力内容は全員に共有されます。</div>${ed?"":'<div class="ro">閲覧のみです。この部門の入力は担当者だけができます。</div>'}
- <div class="grid2">${box("gai","共有事項","未記入")}${box("sak","今後の動き","未記入")}</div>${box("dec","決定事項","未記入")}`;
+ <div class="grid2">${box("gai","共有事項","未記入")}${box("sak","今後の動き","未記入")}</div>`;
  return h+taskPanel(d,ed);}
 let ADM=null;
 function pageAdmin(){if(!ADM){rpc("smt_admin_users",{p_token:TOKEN}).then(j=>{ADM=j;render()});return `<h2>利用者・PIN（管理者のみ）</h2><div class="meta">読み込み中…</div>`;}
