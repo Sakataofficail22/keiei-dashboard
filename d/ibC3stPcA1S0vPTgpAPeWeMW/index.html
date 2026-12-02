@@ -315,7 +315,7 @@ function pageAll(){
  let h=`<div><div>`+`<h2>全社</h2><div class="meta">売上実績 ${ASOF}時点（前年同月比 20261201.xlsx）・単位 円・特販とその他は合計にのみ含む</div>`+overview()+`
  <div class="cards c4">
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(T.tgt)}</div><div class="s">年間目標 ${M(yrT)}</div></div>
- <div class="card"><div class="k">${CM} 実績（12/1時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}</div></div>
+ <div class="card"><div class="k">${CM} 実績（12/1時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br><b>受注残 ${M(Y(BACKLOG))}</b><br>実績＋受注残 ${M(actAll+Y(BACKLOG))}（達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}）</div></div>
  <div class="card"><div class="k">${CM} 稼働日数（残り）</div><div class="v">${WD_LEFT}日</div><div class="s">稼働 ${WD_M}日・経過 ${WD_PASSED}日（12/1まで）<br><span class="meta">土日祝を除く平日</span></div></div>
  <div class="card"><div class="k">${CM} 1日平均売上</div><div class="v">${yen(actAll*1e6/WD_PASSED)}</div><div class="s">実績 ÷ 経過${WD_PASSED}日<br>${WD_LEFT>0?`目標達成に必要 ${yen((T.tgt-actAll)/WD_LEFT*1e6)}/日`:"月の稼働日は終了"}</div></div>
  ${(()=>{const avg=actAll*1e6/WD_PASSED,stack=Math.round(avg*WD_LEFT),land=Math.round(actAll*1e6)+BACKLOG+stack,r=land/(T.tgt*1e6);return `<div class="card"><div class="k">${CM} 着地予測（数字上）</div><div class="v ${lv(r)}">${yen(land)}</div><div class="s">目標比 ${P(r)}<br>実績 ${yen(actAll*1e6)}<br>＋受注残 ${yen(BACKLOG)}<br>＋1日平均×残り${WD_LEFT}日 ${yen(stack)}</div></div>`})()}
