@@ -209,7 +209,8 @@ const M=v=>v==null||isNaN(v)?"—":(v<0?"▲":"")+"¥"+Math.round(Math.abs(v)*1e
 const Y=v=>v/1e6;
 const P=v=>v==null||!isFinite(v)?"—":Math.round(v*100)+"%";
 const lv=r=>r==null||!isFinite(r)?"":r>=1?"ok":r>=.85?"wn":"ng";
-const YOY=r=>r==null||!isFinite(r)?"—":`<span style="color:var(--${r>=1?"ok":"ng"});font-weight:700">${Math.round(r*100)}% ${r>=1?"↑":"↓"}</span>`;
+const ARW=up=>`<svg viewBox="0 0 24 24" style="width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:2px" fill="currentColor"><path d="${up?"M12 2 L22 13 H15.5 V22 H8.5 V13 H2 Z":"M12 22 L22 11 H15.5 V2 H8.5 V11 H2 Z"}"/></svg>`;
+const YOY=r=>r==null||!isFinite(r)?"—":`<span style="color:var(--${r>=1?"ok":"ng"});font-weight:700">${Math.round(r*100)}%${ARW(r>=1)}</span>`;
 const col=r=>({ok:"#10b981",wn:"#f59e0b",ng:"#f43f5e"}[lv(r)]||"#94a3b8");
 const bar=r=>`<div class="bar"><i style="width:${Math.min(Math.max(r||0,0),1)*100}%;background:linear-gradient(90deg,${col(r)}99,${col(r)})"></i><b style="color:${col(r)}">${P(r)}</b></div>`;
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
@@ -320,7 +321,7 @@ function pageAll(){
  <div class="card"><div class="k">${CM} 受注残</div><div class="v">${yen(BACKLOG)}</div><div class="s">${ASOF}時点の出荷予定（12月中）</div></div>
  <div class="card"><div class="k">${CM} 実績＋受注残</div><div class="v ${lv((actAll+Y(BACKLOG))/T.tgt)}">${M(actAll+Y(BACKLOG))}</div><div class="s">達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}<br>目標まであと ${M(Math.max(0,T.tgt-actAll-Y(BACKLOG)))}</div></div></div>
  <div class="cards c4 c4b">
- <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?"ok":"ng"}">${P(actAll/lyAll)}${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?" ↑":" ↓"}</div><div class="s">前年 ${M(lyAll)}</div></div>
+ <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?"ok":"ng"}">${P(actAll/lyAll)}${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${M(lyAll)}</div></div>
  ${(()=>{const avg=actAll*1e6/WD_PASSED,stack=Math.round(avg*WD_LEFT),land=Math.round(actAll*1e6)+BACKLOG+stack,r=land/(T.tgt*1e6);return `<div class="card"><div class="k">${CM} 着地予測（数字上）</div><div class="v ${lv(r)}">${yen(land)}</div><div class="s">目標比 ${P(r)}<br>実績 ${yen(actAll*1e6)}<br>＋受注残 ${yen(BACKLOG)}<br>＋1日平均×残り${WD_LEFT}日 ${yen(stack)}</div></div>`})()}
  <div class="card"><div class="k">${CM} 着地予測（各部門の入力合計）</div><div class="v ${lv((T.fc+Y(oth.cur))/T.tgt)}">${M(T.fc+Y(oth.cur))}</div><div class="s">目標比 ${P((T.fc+Y(oth.cur))/T.tgt)}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・差 ${M(cum-cumT)}</div></div></div>
@@ -363,7 +364,7 @@ function pageDept(d){
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(s.tgt)}</div><div class="s">年間 ${M(yr)}</div></div>
  <div class="card"><div class="k">${CM} 実績（12/1時点）</div><div class="v">${M(s.act)}</div><div class="s">達成率 ${P(s.r)}・稼働日割り進捗 ${P(s.pace)}</div></div>
  <div class="card"><div class="k">${CM} 着地予測</div><div class="v ${lv(s.fr)}">${M(s.fc)}</div><div class="s">目標比 ${P(s.fr)}・差 ${M(s.fc-s.tgt)}</div></div>
- <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?"ok":"ng"}">${P(s.yoy)}${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?" ↑":" ↓"}</div><div class="s">前年 ${d.lyTD!=null?M(Y(d.lyTD)):"データなし"}・前年${CM}計 ${d.lyM?M(Y(d.lyM)):"—"}</div></div>
+ <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?"ok":"ng"}">${P(s.yoy)}${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${d.lyTD!=null?M(Y(d.lyTD)):"データなし"}・前年${CM}計 ${d.lyM?M(Y(d.lyM)):"—"}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・締めた月の実績 ${M(closedSum(d))}</div></div></div>
  <div class="panel"><h3>月別 売上予測（61期 10月〜9月）<span class="r"><span class="saved hidden" id="sv">保存しました</span></span></h3><div class="tw">
  <table><tr><th>月</th><th>区分</th><th class="num">目標</th><th class="num">実績</th><th class="num">予測</th><th class="num">前年（60期）</th><th>目標比</th><th>前年比</th></tr>`;
