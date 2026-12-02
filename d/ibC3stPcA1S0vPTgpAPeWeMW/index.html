@@ -189,7 +189,8 @@ const TASKS0=[
 const API="https://eylrzdknikvnauanjtof.supabase.co/rest/v1/rpc/",APIKEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImV5bHJ6ZGtuaWt2bmF1YW5qdG9mIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTMxMzQzODMsImV4cCI6MjEwODcxMDM4M30.cfGSdX2u6_6YKQ1DX82vU12XxQeZI5lWmxCjZ4o3Kb4",TKEY="smt_token";
 let TOKEN=localStorage.getItem(TKEY)||null;
 let S={fc:{},txt:{},tasks:[]};
-function norm(){DEPTS.forEach(d=>{if(!S.fc[d.id])S.fc[d.id]={};if(!S.txt[d.id])S.txt[d.id]={sak:"",gai:""}});}norm();
+const DEV={id:"kaihatsu",name:"開発",bu:"開発部",dev:true};
+function norm(){[...DEPTS,DEV].forEach(d=>{if(!S.fc[d.id])S.fc[d.id]={};if(!S.txt[d.id])S.txt[d.id]={sak:"",gai:"",dec:""}});}norm();
 const save=()=>{};
 function toast(msg,bad){let t=document.getElementById("toast");if(!t){t=document.createElement("div");t.id="toast";document.body.appendChild(t);}t.textContent=msg;t.className=bad?"bad on":"on";clearTimeout(t._h);t._h=setTimeout(()=>t.className="",bad?5000:1600);}
 async function rpc(fn,args={}){let r;try{r=await fetch(API+fn,{method:"POST",headers:{apikey:APIKEY,Authorization:"Bearer "+APIKEY,"Content-Type":"application/json"},body:JSON.stringify(args)});}catch(e){toast("通信できませんでした。電波の良い所でもう一度お試しください。",true);throw e;}
@@ -215,7 +216,7 @@ const col=r=>({ok:"#10b981",wn:"#f59e0b",ng:"#f43f5e"}[lv(r)]||"#94a3b8");
 const bar=r=>`<div class="bar"><i style="width:${Math.min(Math.max(r||0,0),1)*100}%;background:linear-gradient(90deg,${col(r)}99,${col(r)})"></i><b style="color:${col(r)}">${P(r)}</b></div>`;
 const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const canEdit=id=>ME&&(ME.edit==="*"||ME.edit.includes(id));
-const deptOf=id=>DEPTS.find(d=>d.id===id);
+const deptOf=id=>id===DEV.id?DEV:DEPTS.find(d=>d.id===id);
 const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,"0")}/${String(t.getDate()).padStart(2,"0")}`};
 // 日割り：11/13時点。稼働日ベースではなく暦日の単純比
 // 稼働日数＝土日と祝日を除いた平日（会社独自の休業日は含めていない）
@@ -250,9 +251,10 @@ document.getElementById("lpin").addEventListener("keydown",e=>{if(e.key==="Enter
 /* ===================== 描画 ===================== */
 function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span><button data-t="all" class="${TAB==="all"?"on":""}">📊 全社売上</button><button data-t="tasks" class="${TAB==="tasks"?"on":""}">✅ タスク一覧${tc.over?`<span class="tag t-ng">${tc.over}</span>`:""}</button>`;let bu="";
  DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;h+=`<span class="grp">${bu}</span>`}const r=stat(d).fr;h+=`<button data-t="${d.id}" class="${TAB===d.id?"on":""}">${d.name}<span class="dot" style="background:${col(r)}"></span></button>`});
+ h+=`<span class="grp">開発部</span><button data-t="kaihatsu" class="${TAB==="kaihatsu"?"on":""}">開発</button>`;
  if(ME.admin)h+=`<span class="grp">管理</span><button data-t="admin" class="${TAB==="admin"?"on":""}">⚙️ 利用者・PIN</button>`;
  const n=document.getElementById("nav");n.innerHTML=h;n.querySelectorAll("button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();window.scrollTo(0,0)});}
-function render(){nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():pageDept(deptOf(TAB));bind();}
+function render(){nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():TAB==="kaihatsu"?pageDev():pageDept(deptOf(TAB));bind();}
 
 const OV={ // 61期シート「◇◇◇61期 目標＆ギャップ埋め一覧◇◇◇」上部の表とグラフ（円）
  tgt:[137750000,148350000,152650000,120250000,103150000,135250000,161850000,146250000,131650000,169350000,147350000,149450000],
@@ -355,6 +357,7 @@ function pageTasks(){const c=openCount(S.tasks);
  h+=allPanel();
  let bu="";DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;const com=S.tasks.filter(t=>t.bu===bu&&t.d.length===0);h+=`<div class="meta" style="margin:14px 0 0;border-top:2px solid var(--pri);padding-top:4px">${bu}</div>`+grp(bu+"共通",com);}
   h+=grp(d.name,S.tasks.filter(t=>t.d.includes(d.id)),d.id)});
+ h+=`<div class="meta" style="margin:14px 0 0;border-top:2px solid var(--pri);padding-top:4px">開発部</div>`+grp("開発",S.tasks.filter(t=>t.d.includes(DEV.id)||(t.bu==="開発部"&&t.d.length===0)),DEV.id);
  return h+`<div class="src">複数部門にまたがるタスクは、それぞれの部門に表示しています。</div></div>`;}
 
 function pageDept(d){
@@ -375,7 +378,8 @@ function pageDept(d){
  <div class="src">実績は基幹システムの確定値（締めた月のみ）、予測は各部門が円で入力（例：12,500,000、カンマは無くても可）。目標比・前年比のゲージは、実績がある月は実績、ない月は予測で計算します。年間行のゲージは、数字のある月だけで比べています。前年は60期の月別実績（9月は売上進捗9月タブ）。</div></div>
  <div class="grid2"> <div class="panel"><h3>今月の施策（ギャップ埋め）</h3><textarea data-tx="sak" ${ed?"":"disabled"} placeholder="未記入" style="min-height:120px">${esc(tx.sak)}</textarea></div>
  <div class="panel"><h3>概況</h3><textarea data-tx="gai" ${ed?"":"disabled"} placeholder="未記入" style="min-height:120px">${esc(tx.gai)}</textarea></div></div>`;
- const list=tasksFor(d.id),c=openCount(list);
+ return h+taskPanel(d,ed);}
+function taskPanel(d,ed){let h="";const list=tasksFor(d.id),c=openCount(list);
  h+=`<div class="panel"><h3>この部門のタスク <span class="tag t-bl">未完了 ${c.open}</span>${c.over?`<span class="tag t-ng">期限超過 ${c.over}</span>`:""}
  <span class="r filter"><button data-tf="open" class="${TF==="open"?"on":""}">未完了</button><button data-tf="all" class="${TF==="all"?"on":""}">すべて</button></span></h3>
  <div class="tw"><table class="tk"><tr><th>状態</th><th>判定</th><th>タスク</th><th>対象</th><th>担当</th><th>期限</th><th>会議日</th><th>経過メモ</th></tr>`;
@@ -386,6 +390,11 @@ function pageDept(d){
  <div class="src">「全員」のタスクと、${d.bu}共通（部門指定なし）のタスクも表示しています。</div></div>`;
  return h;}
 
+function pageDev(){const d=DEV,ed=canEdit(d.id),tx=S.txt[d.id];
+ const box=(k,title,ph)=>`<div class="panel"><h3>${title}</h3><textarea data-tx="${k}" ${ed?"":"disabled"} placeholder="${ph}" style="min-height:140px">${esc(tx[k]||"")}</textarea></div>`;
+ let h=`<h2>開発</h2><div class="meta">開発部・売上の数字は持たない部門です。入力内容は全員に共有されます。</div>${ed?"":'<div class="ro">閲覧のみです。この部門の入力は担当者だけができます。</div>'}
+ <div class="grid2">${box("gai","共有事項","未記入")}${box("sak","今後の動き","未記入")}</div>${box("dec","決定事項","未記入")}`;
+ return h+taskPanel(d,ed);}
 let ADM=null;
 function pageAdmin(){if(!ADM){rpc("smt_admin_users",{p_token:TOKEN}).then(j=>{ADM=j;render()});return `<h2>利用者・PIN（管理者のみ）</h2><div class="meta">読み込み中…</div>`;}
  let h=`<h2>利用者・PIN（管理者のみ）</h2><div class="meta">「PINを発行」を押すと新しい6桁のPINが表示されます。その場で本人に伝えてください（あとから見ることはできません）。発行すると前のPINは使えなくなります。</div><div class="panel"><table><tr><th>名前</th><th>入力できる部門</th><th>PIN</th><th>状態</th><th></th></tr>`;
