@@ -47,8 +47,8 @@ h2{margin:6px 0 2px;font-size:26px;letter-spacing:-.02em;font-weight:800}
 .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:14px;margin-bottom:18px}.cards.c4{grid-template-columns:repeat(4,minmax(0,1fr))}
 .card{background:var(--card);border-radius:var(--r);padding:16px 18px;box-shadow:var(--sh);border:1px solid #fff}
 .card .k{font-size:12px;color:var(--sub);font-weight:600}.card .v{font-size:22px;font-weight:800;margin-top:4px;letter-spacing:-.02em;font-variant-numeric:tabular-nums}.card .s{font-size:12px;color:var(--sub);margin-top:2px}
-.cards .card:first-child{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;box-shadow:0 12px 28px #4f46e544}
-.cards .card:first-child .k,.cards .card:first-child .s{color:#e0e7ff}
+.cards:not(.c4b) .card:first-child{background:linear-gradient(135deg,#4f46e5,#7c3aed);color:#fff;border:none;box-shadow:0 12px 28px #4f46e544}
+.cards:not(.c4b) .card:first-child .k,.cards:not(.c4b) .card:first-child .s{color:#e0e7ff}
 .v.ok{color:var(--ok)}.v.wn{color:var(--wn)}.v.ng{color:var(--ng)}
 .panel{background:var(--card);border-radius:var(--r);padding:20px;margin-bottom:18px;box-shadow:var(--sh);border:1px solid #fff}
 .panel h3{margin:0 0 14px;font-size:15.5px;font-weight:800;display:flex;align-items:center;gap:8px;flex-wrap:wrap;letter-spacing:-.01em}
@@ -315,12 +315,13 @@ function pageAll(){
  let h=`<div><div>`+`<h2>全社</h2><div class="meta">売上実績 ${ASOF}時点（前年同月比 20261201.xlsx）・単位 円・特販とその他は合計にのみ含む</div>`+overview()+`
  <div class="cards c4">
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(T.tgt)}</div><div class="s">年間目標 ${M(yrT)}</div></div>
- <div class="card"><div class="k">${CM} 実績（12/1時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br><b>受注残 ${M(Y(BACKLOG))}</b><br>実績＋受注残 ${M(actAll+Y(BACKLOG))}（達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}）</div></div>
- <div class="card"><div class="k">${CM} 稼働日数（残り）</div><div class="v">${WD_LEFT}日</div><div class="s">稼働 ${WD_M}日・経過 ${WD_PASSED}日（12/1まで）<br><span class="meta">土日祝を除く平日</span></div></div>
- <div class="card"><div class="k">${CM} 1日平均売上</div><div class="v">${yen(actAll*1e6/WD_PASSED)}</div><div class="s">実績 ÷ 経過${WD_PASSED}日<br>${WD_LEFT>0?`目標達成に必要 ${yen((T.tgt-actAll)/WD_LEFT*1e6)}/日`:"月の稼働日は終了"}</div></div>
+ <div class="card"><div class="k">${CM} 実績（12/1時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br>1日平均 ${yen(actAll*1e6/WD_PASSED)}</div></div>
+ <div class="card"><div class="k">${CM} 受注残</div><div class="v">${yen(BACKLOG)}</div><div class="s">${ASOF}時点の出荷予定（12月中）</div></div>
+ <div class="card"><div class="k">${CM} 実績＋受注残</div><div class="v ${lv((actAll+Y(BACKLOG))/T.tgt)}">${M(actAll+Y(BACKLOG))}</div><div class="s">達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}<br>目標まであと ${M(Math.max(0,T.tgt-actAll-Y(BACKLOG)))}</div></div></div>
+ <div class="cards c4 c4b">
+ <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${lv(actAll/lyAll)}">${P(actAll/lyAll)}</div><div class="s">前年 ${M(lyAll)}</div></div>
  ${(()=>{const avg=actAll*1e6/WD_PASSED,stack=Math.round(avg*WD_LEFT),land=Math.round(actAll*1e6)+BACKLOG+stack,r=land/(T.tgt*1e6);return `<div class="card"><div class="k">${CM} 着地予測（数字上）</div><div class="v ${lv(r)}">${yen(land)}</div><div class="s">目標比 ${P(r)}<br>実績 ${yen(actAll*1e6)}<br>＋受注残 ${yen(BACKLOG)}<br>＋1日平均×残り${WD_LEFT}日 ${yen(stack)}</div></div>`})()}
  <div class="card"><div class="k">${CM} 着地予測（各部門の入力合計）</div><div class="v ${lv((T.fc+Y(oth.cur))/T.tgt)}">${M(T.fc+Y(oth.cur))}</div><div class="s">目標比 ${P((T.fc+Y(oth.cur))/T.tgt)}</div></div>
- <div class="card"><div class="k">前年同期比（12/1まで）</div><div class="v ${lv(actAll/lyAll)}">${P(actAll/lyAll)}</div><div class="s">前年 ${M(lyAll)}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・差 ${M(cum-cumT)}</div></div></div>
  <div class="panel"><h3>部門別 ${CM}の進捗<span class="r meta">行をクリックで部門ページへ</span></h3><div class="tw"><table><tr><th>部署</th><th>部門</th><th class="num">目標</th><th class="num">実績</th><th>達成率</th><th class="num">着地予測</th><th>着地/目標</th><th class="num">前年同期比</th>${[1,2,3].map(i=>`<th class="num">${MONTHS[CUR+i]||""}予測</th>`).join("")}</tr>`;
  rows.forEach(({d,s})=>{const c=openCount(tasksFor(d.id));h+=`<tr data-go="${d.id}" style="cursor:pointer"><td>${d.bu}</td><td><b>${d.name}</b></td><td class="num">${M(s.tgt)}</td><td class="num">${M(s.act)}</td><td>${bar(s.r)}</td><td class="num">${M(s.fc)}</td><td>${bar(s.fr)}</td><td class="num">${P(s.yoy)}</td>${[CUR+1,CUR+2,CUR+3].map(k=>`<td class="num">${S.fc[d.id][k]!=null?M(S.fc[d.id][k]):'<span class="tag t-wn">未入力</span>'}</td>`).join("")}</tr>`});
