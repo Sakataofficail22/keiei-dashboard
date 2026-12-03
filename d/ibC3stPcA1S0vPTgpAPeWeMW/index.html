@@ -116,36 +116,36 @@ table.ov tr.hl-y td.rl{background:#fffbeb}table.ov tr.hl-r td.rl{background:#fff
 <div id="app" class="hidden">
 <aside class="sb"><div class="brand"><div class="logo">米</div><div>酒田米菓<small>売上・タスク管理｜61期</small></div></div>
 <nav id="nav"></nav><div class="me" id="who"></div></aside>
-<div class="content"><div class="proto">売上実績は「前年同月比 20261202.xlsx」、目標は61期シートの数字です。予測・施策・概況・タスクの変更は全員で共有され、ほかの人の画面にも1分以内に反映されます。</div><main id="main"></main></div>
+<div class="content"><div class="proto">売上実績は「前年同月比 20261203.xlsx」、目標は61期シートの数字です。予測・施策・概況・タスクの変更は全員で共有され、ほかの人の画面にも1分以内に反映されます。</div><main id="main"></main></div>
 </div>
 
 <script>
 /* ===================== データ ===================== */
-const ASOF="2026/12/02";const TODAY=new Date("2026-12-03");
+const ASOF="2026/12/03";const TODAY=new Date("2026-12-04");
 const MONTHS=["10月","11月","12月","1月","2月","3月","4月","5月","6月","7月","8月","9月"];
 const CUR=2; // 当月（0=10月）。月が替わったら+1し、前月をCLOSEDに含める
 // 目標(百万円) 61期シート / 10月実績(円) 売上進捗10月 / 11月(円) 前年同月比20261130.xlsx / 着地予測(百万) 売上進捗11月
 const DEPTS=[
- {id:"tohoku",name:"東北",bu:"営業部",src:"東北",tg:[19.4,21.0,26.5,11.0,14.0,18.0,31.4,13.4,20.0,29.0,26.0,17.3],oct:14998096,nov:13443533,cur:2213225,lyTD:1635189,lyM:21509535,fc:12.5,
+ {id:"tohoku",name:"東北",bu:"営業部",src:"東北",tg:[19.4,21.0,26.5,11.0,14.0,18.0,31.4,13.4,20.0,29.0,26.0,17.3],oct:14998096,nov:13443533,cur:3409259,lyTD:2406481,lyM:21509535,fc:12.5,
   sak:"新規：日の丸サンズ㈱（安達太良SA上り）・ネクスコ東日本リテイル（安積SA上り）・食の駅・HANDA",gai:"11/6　展示会より新規：食の駅（お徳用せんべい）・コストコホールセールジャパン（お徳用せんべい）・問い合わせより　ケースタイル（静岡トヨタ様向けオランダ個包装）ほか\n11/13　食の駅お徳用せんべい３種単品販売採用、取引登録中・リッチモンドホテル仙台パリサク３種追加採用・地方銀行フードセレクション対応ほか\n11/20　新規　㈱紅商12/17OPEN凹（ぼこ）選定中・髙山YB山形スポット（酒田のラーメン・おやつカルパス）・関口仙台（コープ札幌）３月２W採用お徳用せんべい・地方銀行フードセレクション対応ほか\n11/27　新規　安積PA上り線（今月受注予定）・阿武隈高原SA下り・鏡石PA上り\n受注残396,646円"},
- {id:"shonai",name:"庄内",bu:"営業部",src:"酒田秋田鶴岡新潟",tg:[10,10,12,4.5,3,5,11,6,10,9.8,12,7],oct:5984587,nov:8446109,cur:1196882,lyTD:593651,lyM:12630093,fc:8.0,
+ {id:"shonai",name:"庄内",bu:"営業部",src:"酒田秋田鶴岡新潟",tg:[10,10,12,4.5,3,5,11,6,10,9.8,12,7],oct:5984587,nov:8446109,cur:1786200,lyTD:1397592,lyM:12630093,fc:8.0,
   sak:"仮設機材お歳暮",gai:"■ 夢の倶楽様\n11月6日のジャパネットのクルーズ船寄港に向けて、多くのご注文をいただいておりましたが、寄港中止となったことで、3連休明けまでは在庫消化のため、ご注文数が減少しておりました。\nその後、連休明けには在庫もほぼ消化できたと、担当者様から伺っており、通常の発注に戻ったと思いました。\n■ 庄内観光物産館様\n11月6日のクルーズ船寄港に向けて、多くのご注文をいただいておりましたが、こちらも寄港中止の影響で、その後のご注文数は減少しておりました。\nまた、オランダせんべい5本パックの売れ行きが良く、一時的に欠品が続いておりましたが、3連休前に納品することができ、チャンスロスを防ぐことができました。\n今後は、同じような欠品が起きないよう、在庫や納品計画を見直していきたいと思います。\nこちらも連休明けから通常の発注に戻った思いました。"},
- {id:"mujin",name:"無人販売所",bu:"営業部",src:"無人販売所",tg:[4.6,8.0,5.1,3.5,3.7,6.5,5.0,5.5,5.5,6.5,6.6,5.5],oct:4364608,nov:2963597,cur:0,lyTD:null,lyM:null,fc:4.0,sak:"",gai:""},
- {id:"koiki",name:"広域",bu:"営業部",src:"広域",tg:[9,9,9,8.5,8,9.5,9.5,8.5,8.5,11.5,8.5,8.5],oct:7627973,nov:6411857,cur:1561865,lyTD:402225,lyM:6816365,fc:7.0,
+ {id:"mujin",name:"無人販売所",bu:"営業部",src:"無人販売所",tg:[4.6,8.0,5.1,3.5,3.7,6.5,5.0,5.5,5.5,6.5,6.6,5.5],oct:4364608,nov:2963597,cur:157598,lyTD:null,lyM:null,fc:4.0,sak:"",gai:""},
+ {id:"koiki",name:"広域",bu:"営業部",src:"広域",tg:[9,9,9,8.5,8,9.5,9.5,8.5,8.5,11.5,8.5,8.5],oct:7627973,nov:6411857,cur:1814285,lyTD:647416,lyM:6816365,fc:7.0,
   sak:"新規開拓得意先獲得・東急ストア月間・コスモス薬品関西地区",gai:"◇エコス◇いずみ生協◇シェルガーデン・お米の贈り物◇株式会社アブカン・再販リスタート◇明治屋・年末年始徳用企画◇光新星・箱物企画提案◇オオゼキ・1月度東北フェア2×10オランダせんべい2種◇東急ストア・長期販促12月～2月/米2種・12月度徳用米菓企画採用(お徳用せんべい)見込数量250C/S◇USMホールディングス(SM企業集団：グループ合計760店舗)・マルエツ308店舗、カスミ200店舗。いなげや129店舗、イオンフードスタイル123店舗※PB開発の打診あり◇こととや：2×10梅こんぶ味定番追加導入◇カクヤス：3月度スポット・米と塩のうすやき\n（今月の残り受注見込み：受注残500千円）"},
- {id:"kikaku",name:"企画（PB・海外）",bu:"企画部",src:"OEM＋海外",tg:[80,86,84,80,63,81,92,96,75,96,70.7,96],oct:52686173,nov:51672677,cur:1257536,lyTD:6289850,lyM:78708225,fc:51.19,
+ {id:"kikaku",name:"企画（PB・海外）",bu:"企画部",src:"OEM＋海外",tg:[80,86,84,80,63,81,92,96,75,96,70.7,96],oct:52686173,nov:51672677,cur:2691696,lyTD:11687122,lyM:78708225,fc:51.19,
   sak:"□11月新商品\n・酒粕せんべい：470,000円\n（NB）\n・オランドゥショコラ2種　11/20生産\n・ワイヴァンズ第二弾　11/16生産\n□再販\n・イカ焼きせんべい：490,000円\n11/26時点：受注残4,825,830円",gai:"□内訳\n・おこめぼー：28,000,000円\n・ビオラル2種：4,800,000円\n・ニッド4種：1,100,000円\n・純国産しょうゆ：2,000,000円\n・気にせんべい3種：2,100,000円\n・ドンキPB2種：960,000円\n□昨年売上\n・コプロ2種：1,500,000円\n・酒田の健康せんべい：4,700,000円\n地銀展示会：11/10~11　参加\nOEM：33件\n輸出：13件"},
- {id:"tsuhan",name:"通販",bu:"企画部",src:"通販",tg:[2.3,2.5,2.5,1.8,2.2,2.5,2.5,2.1,2.2,1.9,2.0,2.4],oct:1335500,nov:1533235,cur:0,lyTD:123261,lyM:2105321,fc:2.0,
+ {id:"tsuhan",name:"通販",bu:"企画部",src:"通販",tg:[2.3,2.5,2.5,1.8,2.2,2.5,2.5,2.1,2.2,1.9,2.0,2.4],oct:1335500,nov:1533235,cur:197305,lyTD:159884,lyM:2105321,fc:2.0,
   sak:"お徳2種1B 20％OFF、ricecrispy 20％OFF、oran de chocolat発売",gai:"カフェの山形カラーズ（Vtuber）イベントからオランダせんべいを知って購入しますというお客様も何名かいらっしゃったので、2回目以降イベント行う際は、実際に購入していただいた後に通販にも移動できるような仕組みを作れたらと思います。\n米と醤油のうすやき5袋送料無料キャンペーンの購入者数が27名31セットの受注でした。（全てMeta広告経由のお客様）これからこのキャンペーンを購入した方へ発送3日後・7日後・25日後・発送50日後でクーポンやリマインドのメールを設定しリピーターへ成長させます。\nお徳用甘醤油・ricecrispy 20％OFFについて楽天でも販売し動きを見ていきます。\noran de chocolatについて、下記スケジュールで動きます。\n25日LINE・メルマガ会員様へ告知\n28日チョコかけの工程の動画をSNSにUPして発売を匂わせる\n29日30日より発売の告知\n30日発売（カフェは12月1日より）広告スタート\n12月1日Xプレゼント企画"},
- {id:"honsha",name:"本社（ファクトリー）",bu:"直販部",src:"ファクトリー",tg:[4.0,3.8,4.0,1.9,2.2,3.3,2.6,5.2,3.3,6.3,7.0,3.8],oct:4025475,nov:3651401,cur:370575,lyTD:60965,lyM:3393197,fc:3.0,
+ {id:"honsha",name:"本社（ファクトリー）",bu:"直販部",src:"ファクトリー",tg:[4.0,3.8,4.0,1.9,2.2,3.3,2.6,5.2,3.3,6.3,7.0,3.8],oct:4025475,nov:3651401,cur:423141,lyTD:85759,lyM:3393197,fc:3.0,
   sak:"ツアー団体対応\nギフト系強化\n11月イベント",gai:"11月21日から23日の3日間、オランダせんべいFACTORYでイベントを実施しました。期間中は雪が降り、集客への影響が心配される状況でしたが、多くのお客様にご来場いただきました。\nイベントを行った10:30頃と13:30頃には、毎回お客様が一気に増えて混み合いました。このことから、イベント自体に高い集客効果があったと考えています。\n販売面では、各担当者が宣伝したせんべいがいずれも好調でした。特にパリサクシリーズは、先週と比べてどんどん焼きが約8倍、カレーが約5倍に伸び、シリーズ全体でも2倍以上の売れ行きとなりました。もともと売れている商品も宣伝したところ、先週比で約1.2倍に伸びました。\nさらに、今回のイベントはXのトレンドや「本日のニュース」にも取り上げられ、店頭での集客と販売に加えて、話題づくりの面でも成果が出たイベントになりました。"},
- {id:"yamagata",name:"山形",bu:"直販部",src:"遊友結（山形）",tg:[3.1,2.9,3.1,2.9,2.5,3.5,2.8,3.0,2.4,2.7,4.5,3.2],oct:2506753,nov:2572108,cur:81154,lyTD:48350,lyM:2454535,fc:2.535,
+ {id:"yamagata",name:"山形",bu:"直販部",src:"遊友結（山形）",tg:[3.1,2.9,3.1,2.9,2.5,3.5,2.8,3.0,2.4,2.7,4.5,3.2],oct:2506753,nov:2572108,cur:119262,lyTD:79861,lyM:2454535,fc:2.535,
   sak:"縦長オランダバラ販売開始。周年祭・エスパル山形感謝祭",gai:"20～23日周年祭。抽選による追加購入やパリサク、オランダ5種パックのおまとめ買いが好調。イベント予算52万、実績56万。連休明けは人通り減少したが、引き続き5種パックやお徳用せんべい旧包材、小箱アソートなど限定感やお得感を伝えた商品案内が追加購入につながった。"},
- {id:"sendai",name:"仙台",bu:"直販部",src:"遊友結（仙台）",tg:[2.65,2.75,3.65,3.05,2.35,3.45,2.55,3.05,2.45,2.85,4.75,2.75],oct:2015455,nov:1932345,cur:70954,lyTD:77179,lyM:3178005,fc:1.919,
+ {id:"sendai",name:"仙台",bu:"直販部",src:"遊友結（仙台）",tg:[2.65,2.75,3.65,3.05,2.35,3.45,2.55,3.05,2.45,2.85,4.75,2.75],oct:2015455,nov:1932345,cur:130378,lyTD:141960,lyM:3178005,fc:1.919,
   sak:"周年祭",gai:"20～23日周年祭。特別価格の5種パックや小箱アソート、パリサクが好調で抽選をきっかけとした追加購入やチラシを見ての再来店もみられた。連休明けは客足が落ち着き単品購入が中心も、周年祭で提供した玄米茶ときっかけに再来店されたお客様もおり、イベントの効果が感じられた。"},
- {id:"akita",name:"秋田",bu:"直販部",src:"遊友結（秋田）",tg:[1.7,1.8,2.2,2.5,1.6,1.9,1.8,2.5,1.6,2.2,4.3,2.2],oct:1132228,nov:1578375,cur:55746,lyTD:77074,lyM:1910487,fc:1.54,
+ {id:"akita",name:"秋田",bu:"直販部",src:"遊友結（秋田）",tg:[1.7,1.8,2.2,2.5,1.6,1.9,1.8,2.5,1.6,2.2,4.3,2.2],oct:1132228,nov:1578375,cur:77544,lyTD:110799,lyM:1910487,fc:1.54,
   sak:"バック付きオランダ3種パック、コンプリートパックの販売開始。限定セット展開を増やし単価アップを図る。",gai:"湊せんべい関連売上（352,927円）。3連休中は帰省客や旅行客、ファミリー層でにぎわい、パリサクや小箱、ギフトBOXなどのおまとめ買いが見られた。24日から隣接区画で湊せんべいの販売が始まると、楽しみに再来店されたお客様もいた。天候不良の影響もあり、その後は地元客を中心に湊せんべいが好調。自社商品との組み合わせ購入もみられ、相互案内による併売促進が今後の課題。"},
- {id:"hiroo",name:"広尾",bu:"直販部",src:"広尾店（東京）",tg:[1.0,0.6,0.6,0.6,0.6,0.6,0.7,1.0,0.7,0.6,1.0,0.8],oct:420351,nov:373951,cur:0,lyTD:24916,lyM:776278,fc:0.31,sak:"",gai:""}];
+ {id:"hiroo",name:"広尾",bu:"直販部",src:"広尾店（東京）",tg:[1.0,0.6,0.6,0.6,0.6,0.6,0.7,1.0,0.7,0.6,1.0,0.8],oct:420351,nov:373951,cur:5055,lyTD:32479,lyM:776278,fc:0.31,sak:"",gai:""}];
 const LY12={ // 60期 月別実績（円）：10〜8月は61期シート「60期実績売上比率」、9月は売上進捗9月タブ
  tohoku:[15739476,17004926,21414799,9080191,11549794,14792673,25503960,10984808,16292416,23582650,21390978,15430169],
  shonai:[5904501,3960262,6479196,4480215,2800152,4411162,10831235,6185002,7677832,14398918,8949762,8142343],
@@ -165,7 +165,7 @@ const val=(d,k)=>ACT(d,k)??FC(d,k);
 const lyv=(d,k)=>Y(LY12[d.id][k]);
 const KUBUN=k=>k<CLOSED?'<span class="tag t-gr">実績確定</span>':k===CUR?'<span class="tag t-bl">当月</span>':'<span class="tag t-wn" style="background:#fff8db">予測</span>';
 // 受注残＝前年同月比xlsxの「受注残」タブ、「※ 合　計 ※」行の次の行・金額列(N列)。12/2〜12/31出荷分
-const BACKLOG=48436227;
+const BACKLOG=50208288;
 const OTHER={name:"特販・その他",oct:2339773,nov:1554728,cur:24584,lyTD:385057,lyM:2759088}; // 全社合計にのみ計上
 const USERS=[{n:"佐藤 栄人（管理者）",edit:"*",admin:true},{n:"越中（東北）",edit:["tohoku"]},{n:"坂本（庄内）",edit:["shonai"]},{n:"恵美（無人販売所）",edit:["mujin"]},{n:"広域担当",edit:["koiki"]},{n:"村上（企画）",edit:["kikaku"]},{n:"今井（通販）",edit:["tsuhan"]},{n:"飯田（本社）",edit:["honsha"]},{n:"山形店",edit:["yamagata"]},{n:"武田（仙台・秋田）",edit:["sendai","akita"]},{n:"広尾店",edit:["hiroo"]},{n:"閲覧のみ（役員）",edit:[]}];
 const TASKS0=[
@@ -223,7 +223,7 @@ const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMo
 // 稼働日数＝土日と祝日を除いた平日（会社独自の休業日は含めていない）
 const HOLIDAYS=["2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23"];
 function workdays(y,m,from=1,to=31){let n=0;for(let d=from;d<=to;d++){const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)break;const w=t.getDay();const k=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;if(w!==0&&w!==6&&!HOLIDAYS.includes(k))n++;}return n;}
-const WD_M=workdays(2026,12),WD_PASSED=workdays(2026,12,1,2),WD_LEFT=WD_M-WD_PASSED;
+const WD_M=workdays(2026,12),WD_PASSED=workdays(2026,12,1,3),WD_LEFT=WD_M-WD_PASSED;
 // 日割りは稼働日ベース
 const DAYS_PASSED=WD_PASSED,DAYS_M=WD_M;
 const CM=MONTHS[CUR];
@@ -263,7 +263,7 @@ const OV={ // 61期シート「◇◇◇61期 目標＆ギャップ埋め一覧�
  pb:[80000000,86000000,84000000,80000000,63000000,81000000,92000000,96000000,75000000,96000000,70700000,96000000],
  dir:[14750000,14350000,16050000,12750000,11450000,15250000,12950000,16850000,12650000,16550000,23550000,15150000],
  ly:[148641542,111783193,136232129,101376294,73779853,114897241,130086792,132954836,110370249,143736186,105482360,120572539],
- act:[99436972,96133916,55268748,null,null,null,null,null,null,null,null,null],
+ act:[99436972,96133916,61044595,null,null,null,null,null,null,null,null,null],
  opT:null,opA:[31686000,10454000,10823000,4074000,null,null,null,null,null,null,null,null]};
 OV.opT=OV.tgt.map(v=>v*0.115);
 // 締めた月（実績確定）の数。10月=1。11月が締まったら2にする
@@ -317,14 +317,14 @@ function pageAll(){
  const yrT=1703.3,cum=octAll+actAll,cumT=T.octT+T.tgt*DAYS_PASSED/DAYS_M;
  const fsum=k=>DEPTS.reduce((a,d)=>a+(S.fc[d.id][k]??NaN),0),ftg=k=>DEPTS.reduce((a,d)=>a+d.tg[k],0);
  const tc=openCount(S.tasks);
- let h=`<div><div>`+`<h2>全社</h2><div class="meta">売上実績 ${ASOF}時点（前年同月比 20261202.xlsx）・単位 円・特販とその他は合計にのみ含む</div>`+overview()+`
+ let h=`<div><div>`+`<h2>全社</h2><div class="meta">売上実績 ${ASOF}時点（前年同月比 20261203.xlsx）・単位 円・特販とその他は合計にのみ含む</div>`+overview()+`
  <div class="cards c4">
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(T.tgt)}</div><div class="s">年間目標 ${M(yrT)}</div></div>
- <div class="card"><div class="k">${CM} 実績（12/2時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br>1日平均 ${yen(actAll*1e6/WD_PASSED)}</div></div>
+ <div class="card"><div class="k">${CM} 実績（12/3時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br>1日平均 ${yen(actAll*1e6/WD_PASSED)}</div></div>
  <div class="card"><div class="k">${CM} 受注残</div><div class="v">${yen(BACKLOG)}</div><div class="s">${ASOF}時点の出荷予定（12月中）</div></div>
  <div class="card"><div class="k">${CM} 実績＋受注残</div><div class="v ${lv((actAll+Y(BACKLOG))/T.tgt)}">${M(actAll+Y(BACKLOG))}</div><div class="s">達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}<br>目標まであと ${M(Math.max(0,T.tgt-actAll-Y(BACKLOG)))}</div></div></div>
  <div class="cards c4 c4b">
- <div class="card"><div class="k">前年同期比（12/2まで）</div><div class="v ${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?"ok":"ng"}">${P(actAll/lyAll)}${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${M(lyAll)}</div></div>
+ <div class="card"><div class="k">前年同期比（12/3まで）</div><div class="v ${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?"ok":"ng"}">${P(actAll/lyAll)}${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${M(lyAll)}</div></div>
  ${(()=>{const avg=actAll*1e6/WD_PASSED,stack=Math.round(avg*WD_LEFT),land=Math.round(actAll*1e6)+BACKLOG+stack,r=land/(T.tgt*1e6);return `<div class="card"><div class="k">${CM} 着地予測（数字上）</div><div class="v ${lv(r)}">${yen(land)}</div><div class="s">目標比 ${P(r)}<br>実績 ${yen(actAll*1e6)}<br>＋受注残 ${yen(BACKLOG)}<br>＋1日平均×残り${WD_LEFT}日 ${yen(stack)}</div></div>`})()}
  <div class="card"><div class="k">${CM} 着地予測（各部門の入力合計）</div><div class="v ${lv((T.fc+Y(oth.cur))/T.tgt)}">${M(T.fc+Y(oth.cur))}</div><div class="s">目標比 ${P((T.fc+Y(oth.cur))/T.tgt)}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・差 ${M(cum-cumT)}</div></div></div>
@@ -366,9 +366,9 @@ function pageDept(d){
  let h=`<h2>${d.name}</h2><div class="meta">${d.bu}・実績の取込元「${d.src}」・${ASOF}時点・単位 円</div>${ed?"":'<div class="ro">閲覧のみです。この部門の入力は担当者だけができます。</div>'}
  <div class="cards">
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(s.tgt)}</div><div class="s">年間 ${M(yr)}</div></div>
- <div class="card"><div class="k">${CM} 実績（12/2時点）</div><div class="v">${M(s.act)}</div><div class="s">達成率 ${P(s.r)}・稼働日割り進捗 ${P(s.pace)}</div></div>
+ <div class="card"><div class="k">${CM} 実績（12/3時点）</div><div class="v">${M(s.act)}</div><div class="s">達成率 ${P(s.r)}・稼働日割り進捗 ${P(s.pace)}</div></div>
  <div class="card"><div class="k">${CM} 着地予測</div><div class="v ${lv(s.fr)}">${M(s.fc)}</div><div class="s">目標比 ${P(s.fr)}・差 ${M(s.fc-s.tgt)}</div></div>
- <div class="card"><div class="k">前年同期比（12/2まで）</div><div class="v ${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?"ok":"ng"}">${P(s.yoy)}${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${d.lyTD!=null?M(Y(d.lyTD)):"データなし"}・前年${CM}計 ${d.lyM?M(Y(d.lyM)):"—"}</div></div>
+ <div class="card"><div class="k">前年同期比（12/3まで）</div><div class="v ${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?"ok":"ng"}">${P(s.yoy)}${s.yoy==null||!isFinite(s.yoy)?"":s.yoy>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${d.lyTD!=null?M(Y(d.lyTD)):"データなし"}・前年${CM}計 ${d.lyM?M(Y(d.lyM)):"—"}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・締めた月の実績 ${M(closedSum(d))}</div></div></div>
  <div class="panel"><h3>月別 売上予測（61期 10月〜9月）<span class="r"><span class="saved hidden" id="sv">保存しました</span></span></h3><div class="tw">
  <table><tr><th>月</th><th>区分</th><th class="num">目標</th><th class="num">実績</th><th class="num">予測</th><th class="num">前年（60期）</th><th>目標比</th><th>前年比</th></tr>`;
