@@ -404,15 +404,15 @@ function pageDept(d){
  ${ed?`<div class="gform"><textarea id="gnt" placeholder="新しい概況を入力して保存すると、履歴に追加されます" style="min-height:90px"></textarea><div class="ga"><span class="meta">入力日</span><input type="date" id="gnd" value="${ISO()}"><button class="btn sm" id="gns">保存</button></div></div>`:""}</div>
  ${dealPanel(d,ed)}</div>`;
  return h+taskPanel(d,ed);}
-const KINDS=["スポット","リピート"];const pAmt=v=>{v=String(v).trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));return v===""||isNaN(n)?null:n};
+const KINDS=["新規","スポット"];const pAmt=v=>{v=String(v).trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));return v===""||isNaN(n)?null:n};
 function dealPanel(d,ed){const L=S.deals.filter(x=>x.dept===d.id&&x.k>=CUR);const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0);
- let h=`<div class="panel"><h3>今後の月別スポット・リピート案件金額一覧<span class="r" style="font-weight:800">合計 ${yen(sum(L))}</span></h3><div class="tw"><table class="dl"><tr><th class="dk">区分</th><th>案件</th><th class="num">金額</th>${ed?"<th></th>":""}</tr>`;
+ let h=`<div class="panel"><h3>今後の月別新規・スポット案件金額一覧<span class="r" style="font-weight:800">合計 ${yen(sum(L))}</span></h3><div class="tw"><table class="dl"><tr><th class="dk">区分</th><th>案件</th><th class="num">金額</th>${ed?"<th></th>":""}</tr>`;
  for(let k=CUR;k<12;k++){const R=L.filter(x=>x.k===k);
   h+=`<tr class="mh"><td colspan="2">${MONTHS[k]}<span class="meta" style="font-weight:400;margin-left:8px">${R.length}件</span></td><td class="num">${yen(sum(R))}</td>${ed?"<td></td>":""}</tr>`;
   R.forEach(x=>{h+=ed?`<tr><td><select data-dl="${x.id}" data-f="kind">${KINDS.map(o=>`<option ${o===x.kind?"selected":""}>${o}</option>`).join("")}</select></td><td><input class="dn" data-dl="${x.id}" data-f="name" value="${esc(x.name)}"></td><td class="num"><input class="da" data-dl="${x.id}" data-f="amt" inputmode="decimal" value="${x.amt!=null?Math.round(x.amt).toLocaleString("ja-JP"):""}"></td><td><button class="btn sm sub" data-ddel="${x.id}">削除</button></td></tr>`
-   :`<tr><td><span class="tag ${x.kind==="リピート"?"t-bl":"t-wn"}">${esc(x.kind)}</span></td><td>${esc(x.name)}</td><td class="num">${x.amt!=null?yen(x.amt):"—"}</td></tr>`});}
- const sp=L.filter(x=>x.kind!=="リピート"),rp=L.filter(x=>x.kind==="リピート");
- h+=`<tr style="font-weight:800;background:#eef1f6"><td colspan="2">合計（スポット ${yen(sum(sp))}・リピート ${yen(sum(rp))}）</td><td class="num">${yen(sum(L))}</td>${ed?"<td></td>":""}</tr></table></div>`;
+   :`<tr><td><span class="tag ${x.kind==="新規"?"t-bl":"t-wn"}">${esc(x.kind)}</span></td><td>${esc(x.name)}</td><td class="num">${x.amt!=null?yen(x.amt):"—"}</td></tr>`});}
+ const nw=L.filter(x=>x.kind==="新規"),sp=L.filter(x=>x.kind!=="新規");
+ h+=`<tr style="font-weight:800;background:#eef1f6"><td colspan="2">合計（新規 ${yen(sum(nw))}・スポット ${yen(sum(sp))}）</td><td class="num">${yen(sum(L))}</td>${ed?"<td></td>":""}</tr></table></div>`;
  if(ed)h+=`<div class="dladd"><select id="dk">${MONTHS.map((m,k)=>k>=CUR?`<option value="${k}">${m}</option>`:"").join("")}</select><select id="dkind">${KINDS.map(o=>`<option>${o}</option>`).join("")}</select><input id="dname" placeholder="案件名" style="flex:1;min-width:160px"><input id="damt" placeholder="金額（円）" inputmode="decimal" style="width:130px"><button class="btn sm" id="dadd">追加</button></div>`;
  return h+`</div>`;}
 function taskPanel(d,ed){let h="";const list=tasksFor(d.id),c=openCount(list);
