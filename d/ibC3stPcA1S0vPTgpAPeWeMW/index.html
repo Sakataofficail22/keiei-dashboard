@@ -227,8 +227,11 @@ const GFY=[2026,10];const gaiOf=dep=>S.gai.filter(g=>g.dept===dep);
 const gMon=g=>{const[y,m]=g.d.split("-").map(Number);const k=(y-GFY[0])*12+m-GFY[1];return k>=0&&k<12?k:null};
 const gLbl=g=>{const[,m,d]=g.d.split("-").map(Number);return `${m}/${d}`};
 const ISO=()=>{const t=new Date();return `${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`};
+function gBox(dep,title,ed,ph){const GL=gaiOf(dep);return `<div class="panel"><h3>${title}${GL[0]?`<span class="r meta" style="font-weight:400">${GL[0].d.replace(/-/g,"/")}・${esc(GL[0].by||"")}　<a href="#" data-gv="${GL[0].id}" style="color:#1d4f91">開く</a></span>`:""}</h3><div class="glat">${GL[0]?esc(GL[0].t):'<span class="meta">未記入</span>'}</div>
+ ${ed?`<div class="gform" data-gdep="${dep}"><textarea class="gnt" placeholder="${ph}" style="min-height:90px"></textarea><div class="ga"><span class="meta">入力日</span><input type="date" class="gnd" value="${ISO()}"><button class="btn sm gns">保存</button></div></div>`:""}</div>`;}
+const gChips=(L,k)=>`<div class="gch">${L.filter(g=>gMon(g)===k).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id).map(g=>`<button data-gv="${g.id}">${gLbl(g)}</button>`).join("")}</div>`;
 function gClose(){const p=document.getElementById("gpop");if(p)p.remove();}
-function gOpen(id,anchor,editMode){gClose();const g=S.gai.find(x=>x.id==id);if(!g)return;const ed=canEdit(g.dept);const p=document.createElement("div");p.id="gpop";
+function gOpen(id,anchor,editMode){gClose();const g=S.gai.find(x=>x.id==id);if(!g)return;const ed=canEdit(g.dept.split(":")[0]);const p=document.createElement("div");p.id="gpop";
  p.innerHTML=`<div class="gh"><b>${g.d.replace(/-/g,"/")}</b><span>${esc(g.by||"")}</span><button class="gx" title="閉じる">×</button></div>`+(editMode?`<textarea id="get">${esc(g.t)}</textarea><div class="ga"><input type="date" id="ged" value="${g.d}"><button class="btn sm" id="ges">保存</button><button class="btn sm sub" id="gec">やめる</button></div>`:`<div class="gt">${esc(g.t)||'<span class="meta">（空）</span>'}</div>${ed?`<div class="ga"><button class="btn sm sub" id="gee">編集</button><button class="btn sm sub" id="gdl">削除</button></div>`:""}`);
  document.body.appendChild(p);const r=anchor.getBoundingClientRect(),w=p.offsetWidth,hh=p.offsetHeight;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+6;if(y+hh>innerHeight-8)y=Math.max(8,r.top-hh-6);p.style.left=Math.max(8,x)+"px";p.style.top=y+"px";
  p.querySelector(".gx").onclick=gClose;
@@ -400,8 +403,7 @@ function pageDept(d){
   h+=`<tr${k===CUR?' style="background:#f5f9ff"':''}><td><b>${mn}</b></td><td>${KUBUN(k)}</td><td class="num">${M(t)}</td><td class="num" style="font-weight:700">${a!=null?M(a):k===CUR?M(Y(d.cur)):'<span class="meta">—</span>'}</td><td class="num">${k===0?'<span class="meta">—</span>':`<input class="f" data-fc="${k}" value="${fv!=null?Math.round(fv*1e6).toLocaleString("ja-JP"):""}" placeholder="円で入力" ${ed?"":"disabled"} inputmode="decimal">`}</td><td class="num">${k===CUR?(d.lyTD!=null?M(Y(d.lyTD)):"—"):'<span class="meta">—</span>'}</td><td class="num">${k===CUR&&d.lyM!=null?M(Y(d.lyM)):M(l)}</td><td>${k===CUR?bar(Y(d.cur)/t):v!=null?bar(v/t):'<span class="tag t-wn">未入力</span>'}</td><td>${k===CUR?YOY(d.lyTD?d.cur/d.lyTD:null):v!=null&&l?bar(v/l):v!=null?'<span class="meta">前年なし</span>':""}</td><td><div class="gch">${GL.filter(g=>gMon(g)===k).sort((a,b)=>a.d<b.d?-1:a.d>b.d?1:a.id-b.id).map(g=>`<button data-gv="${g.id}">${gLbl(g)}</button>`).join("")}</div></td></tr>`});
  h+=`<tr style="font-weight:800;background:#f3f5f8"><td>年間</td><td>${nE}/12か月</td><td class="num">${M(d.tg.reduce((a,b)=>a+b,0))}</td><td class="num">${M(sA)}</td><td class="num">${M(sF)}</td><td></td><td class="num">${M(LY12[d.id].reduce((a,b)=>a+b,0)/1e6)}</td><td>${nE?bar(sV/sT):""}</td><td>${(()=>{const ly=MONTHS.reduce((a,mn,k)=>a+(k<CLOSED?lyv(d,k):k===CUR?Y(d.lyTD||0):0),0);return ly?YOY(sA/ly):""})()}</td><td></td></tr></table></div>
  <div class="src">実績は基幹システムの確定値（締めた月のみ）、予測は各部門が円で入力（例：12,500,000、カンマは無くても可）。達成率・前年比のゲージは、実績がある月は実績、ない月は予測で計算します。年間行のゲージは、数字のある月だけで比べています。前年は60期の月別実績（9月は売上進捗9月タブ）。前年同日売上は当月だけ（前年の同じ日までの売上）、前年同月累計は前年のその月1か月分の売上です。前年同日比は、締めた月は前年同月、当月は前年同日売上と実績を比べています。概況の列には、概況を入力した日付がその月の行に並びます。日付を押すと中身が見られます。年間行は、10月から今日までの実績と前年の同じ期間の売上を比べています。</div></div>
- <div class="grid2"> <div class="panel"><h3>概況（最新）${GL[0]?`<span class="r meta" style="font-weight:400">${GL[0].d.replace(/-/g,"/")}・${esc(GL[0].by||"")}　<a href="#" data-gv="${GL[0].id}" style="color:#1d4f91">開く</a></span>`:""}</h3><div class="glat">${GL[0]?esc(GL[0].t):'<span class="meta">未記入</span>'}</div>
- ${ed?`<div class="gform"><textarea id="gnt" placeholder="新しい概況を入力して保存すると、履歴に追加されます" style="min-height:90px"></textarea><div class="ga"><span class="meta">入力日</span><input type="date" id="gnd" value="${ISO()}"><button class="btn sm" id="gns">保存</button></div></div>`:""}</div>
+ <div class="grid2"> ${gBox(d.id,"概況（最新）",ed,"新しい概況を入力して保存すると、履歴に追加されます")}
  ${dealPanel(d,ed)}</div>`;
  return h+taskPanel(d,ed);}
 const KINDS=["新規","スポット"];const pAmt=v=>{v=String(v).trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));return v===""||isNaN(n)?null:n};
@@ -427,9 +429,9 @@ function taskPanel(d,ed){let h="";const list=tasksFor(d.id),c=openCount(list);
  return h;}
 
 function pageDev(){const d=DEV,ed=canEdit(d.id),tx=S.txt[d.id];
- const box=(k,title,ph)=>`<div class="panel"><h3>${title}</h3><textarea data-tx="${k}" ${ed?"":"disabled"} placeholder="${ph}" style="min-height:140px">${esc(tx[k]||"")}</textarea></div>`;
- let h=`<h2>開発</h2><div class="meta">開発部・売上の数字は持たない部門です。入力内容は全員に共有されます。</div>${ed?"":'<div class="ro">閲覧のみです。この部門の入力は担当者だけができます。</div>'}
- <div class="grid2">${box("gai","共有事項","未記入")}${box("sak","今後の動き","未記入")}</div>`;
+  let h=`<h2>開発</h2><div class="meta">開発部・売上の数字は持たない部門です。入力内容は全員に共有されます。</div>${ed?"":'<div class="ro">閲覧のみです。この部門の入力は担当者だけができます。</div>'}
+ <div class="grid2">${gBox("kaihatsu","共有事項（最新）",ed,"新しい共有事項を入力して保存すると、履歴に追加されます")}${gBox("kaihatsu:sak","今後の動き（最新）",ed,"新しい今後の動きを入力して保存すると、履歴に追加されます")}</div>
+ <div class="panel"><h3>月別の履歴（61期 10月〜9月）</h3><div class="tw"><table><tr><th>月</th><th>共有事項（入力日）</th><th>今後の動き（入力日）</th></tr>${MONTHS.map((mn,k)=>`<tr${k===CUR?' style="background:#f5f9ff"':''}><td><b>${mn}</b></td><td>${gChips(gaiOf("kaihatsu"),k)}</td><td>${gChips(gaiOf("kaihatsu:sak"),k)}</td></tr>`).join("")}</table></div><div class="src">入力した日付がその月の行に並びます。日付を押すと中身が見られます（担当者は編集・削除も可）。</div></div>`;
  return h+taskPanel(d,ed);}
 let PS={wh:"amt",ds:"amt"},PM={wh:false,ds:false};
 function prdTable(key,rows,hasGp){
@@ -473,7 +475,7 @@ function bind(){const m=document.getElementById("main");
  m.querySelectorAll("[data-ddel]").forEach(b=>b.onclick=async()=>{const x=S.deals.find(x=>x.id==b.dataset.ddel);if(!x)return;if(b.dataset.ok!=="1"){b.dataset.ok="1";b.textContent="もう一度押すと削除";return;}S.deals=S.deals.filter(y=>y!==x);render();try{await rpc("smt_deal_remove",{p_token:TOKEN,p_id:x.id});toast("削除しました");}catch(e){refresh()}});
  const dadd=document.getElementById("dadd");if(dadd)dadd.onclick=async()=>{const n=document.getElementById("dname").value.trim();if(!n)return;dadd.disabled=true;try{await rpc("smt_deal_save",{p_token:TOKEN,p_id:null,p_dept:TAB,p_k:+document.getElementById("dk").value,p_kind:document.getElementById("dkind").value,p_name:n,p_amt:pAmt(document.getElementById("damt").value)});await loadState();render();toast("追加しました");}catch(e){dadd.disabled=false}};
  m.querySelectorAll("[data-gv]").forEach(b=>b.onclick=e=>{e.preventDefault();e.stopPropagation();gOpen(b.dataset.gv,b,false)});
- const gns=document.getElementById("gns");if(gns)gns.onclick=async()=>{const t=document.getElementById("gnt").value.trim();if(!t)return;gns.disabled=true;try{await rpc("smt_gai_save",{p_token:TOKEN,p_id:null,p_dept:TAB,p_d:document.getElementById("gnd").value||ISO(),p_t:t});await loadState();render();toast("保存しました");}catch(e){gns.disabled=false}};
+ m.querySelectorAll(".gform").forEach(f=>{const bt=f.querySelector(".gns");bt.onclick=async()=>{const t=f.querySelector(".gnt").value.trim();if(!t)return;bt.disabled=true;try{await rpc("smt_gai_save",{p_token:TOKEN,p_id:null,p_dept:f.dataset.gdep,p_d:f.querySelector(".gnd").value||ISO(),p_t:t});await loadState();render();toast("保存しました");}catch(e){bt.disabled=false}};});
  const na=document.getElementById("na");if(na)na.onclick=()=>{const t=document.getElementById("nt").value.trim();if(!t)return;
   const d=deptOf(TAB);na.disabled=true;rpc("smt_task_add",{p_token:TOKEN,p_t:t,p_bu:d.bu,p_d:[TAB],p_p:document.getElementById("np").value.trim(),p_m:TODAYS(),p_due:document.getElementById("nd").value}).then(async()=>{await loadState();render();toast("追加しました");}).catch(()=>{na.disabled=false});};}
 </script></body></html>
