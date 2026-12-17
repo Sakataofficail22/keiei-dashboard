@@ -36,6 +36,7 @@ nav button:hover{background:#ffffff0f;color:#fff}
 nav button.on{background:linear-gradient(135deg,var(--pri),var(--pri2));color:#fff;font-weight:700;box-shadow:0 6px 16px #4f46e566}
 nav button .dot{width:8px;height:8px;border-radius:50%;margin-left:auto;flex-shrink:0;box-shadow:0 0 0 3px #ffffff10}
 nav button .tag{margin-left:auto}
+nav button .tag+.tag,nav button .tag+.dot{margin-left:0}
 .me{border-top:1px solid #ffffff14;padding:14px 8px 0;font-size:12px;color:#94a3b8}
 .me b{display:block;color:#fff;font-size:13px}
 .me button{margin-top:10px;width:100%;background:#ffffff10;border:1px solid #ffffff1f;color:#e2e8f0;border-radius:10px;padding:7px;cursor:pointer}
@@ -273,9 +274,10 @@ document.getElementById("peye").onclick=function(){const i=document.getElementBy
 document.getElementById("lpin").addEventListener("keydown",e=>{if(e.key==="Enter")document.getElementById("lbtn").click()});
 
 /* ===================== 描画 ===================== */
-function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span><button data-t="all" class="${TAB==="all"?"on":""}">📊 全社売上</button><button data-t="prd" class="${TAB==="prd"?"on":""}">🍘 商品昨対</button><button data-t="tasks" class="${TAB==="tasks"?"on":""}">✅ タスク一覧${tc.over?`<span class="tag t-ng">${tc.over}</span>`:""}</button>`;let bu="";
- DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;h+=`<span class="grp">${bu}</span>`}const r=stat(d).fr;h+=`<button data-t="${d.id}" class="${TAB===d.id?"on":""}">${d.name}<span class="dot" style="background:${col(r)}"></span></button>`});
- h+=`<span class="grp">開発部</span><button data-t="kaihatsu" class="${TAB==="kaihatsu"?"on":""}">開発</button>`;
+function navBadge(id,bu){const c=openCount(S.tasks.filter(t=>t.bu!=="全員"&&(t.d.includes(id)||(t.d.length===0&&t.bu===bu))));return c.open?`<span class="tag ${c.over?"t-ng":"t-bl"}" title="未完了${c.open}件${c.over?`（期限超過${c.over}件）`:""}">${c.open}</span>`:"";}
+function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span><button data-t="all" class="${TAB==="all"?"on":""}">📊 全社売上</button><button data-t="prd" class="${TAB==="prd"?"on":""}">🍘 商品昨対</button><button data-t="tasks" class="${TAB==="tasks"?"on":""}">✅ タスク一覧${tc.open?`<span class="tag t-bl" title="未完了">${tc.open}</span>`:""}${tc.over?`<span class="tag t-ng" title="期限超過">${tc.over}</span>`:""}</button>`;let bu="";
+ DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;h+=`<span class="grp">${bu}</span>`}const r=stat(d).fr;h+=`<button data-t="${d.id}" class="${TAB===d.id?"on":""}">${d.name}${navBadge(d.id,d.bu)}<span class="dot" style="background:${col(r)}"></span></button>`});
+ h+=`<span class="grp">開発部</span><button data-t="kaihatsu" class="${TAB==="kaihatsu"?"on":""}">開発${navBadge(DEV.id,"開発部")}</button>`;
  if(ME.admin)h+=`<span class="grp">管理</span><button data-t="admin" class="${TAB==="admin"?"on":""}">⚙️ 利用者・PIN</button>`;
  const n=document.getElementById("nav");n.innerHTML=h;n.querySelectorAll("button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();window.scrollTo(0,0)});}
 function render(){gClose();nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():TAB==="kaihatsu"?pageDev():TAB==="prd"?pagePrd():pageDept(deptOf(TAB));bind();}
