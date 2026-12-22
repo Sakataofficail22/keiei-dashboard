@@ -345,11 +345,11 @@ function pageAll(){
  let h=`<div><div>`+`<h2>全社</h2><div class="meta">売上実績 ${ASOF}時点（前年同月比 20261221.xlsx）・単位 円・特販とその他は合計にのみ含む</div>`+overview()+`
  <div class="cards c4">
  <div class="card"><div class="k">${CM} 目標</div><div class="v">${M(T.tgt)}</div><div class="s">年間目標 ${M(yrT)}</div></div>
- <div class="card"><div class="k">${CM} 実績（12/21時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br>1日平均 ${yen(actAll*1e6/WD_PASSED)}</div></div>
+ <div class="card"><div class="k">${CM} 実績（12/21時点）</div><div class="v">${M(actAll)}</div><div class="s">達成率 ${P(actAll/T.tgt)}<br>前年同期比 <b style="font-size:15px;color:var(${actAll/lyAll>=1?"--ok":"--ng"})">${P(actAll/lyAll)}${actAll/lyAll>=1?ARW(true):ARW(false)}</b><br>前年同期 ${M(lyAll)}（12/21まで）</div></div>
  <div class="card"><div class="k">${CM} 受注残</div><div class="v">${yen(BACKLOG)}</div><div class="s">${ASOF}時点の出荷予定（12月中）</div></div>
  <div class="card"><div class="k">${CM} 実績＋受注残</div><div class="v ${lv((actAll+Y(BACKLOG))/T.tgt)}">${M(actAll+Y(BACKLOG))}</div><div class="s">達成率 ${P((actAll+Y(BACKLOG))/T.tgt)}<br>目標まであと ${M(Math.max(0,T.tgt-actAll-Y(BACKLOG)))}</div></div></div>
  <div class="cards c4 c4b">
- <div class="card"><div class="k">前年同期比（12/21まで）</div><div class="v ${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?"ok":"ng"}">${P(actAll/lyAll)}${actAll/lyAll==null||!isFinite(actAll/lyAll)?"":actAll/lyAll>=1?ARW(true):ARW(false)}</div><div class="s">前年 ${M(lyAll)}</div></div>
+ <div class="card"><div class="k">${CM} 1日平均売上</div><div class="v">${yen(actAll*1e6/WD_PASSED)}</div><div class="s">実績 ÷ 経過稼働日 ${WD_PASSED}日<br>残り稼働日 ${WD_LEFT}日</div></div>
  ${(()=>{const avg=actAll*1e6/WD_PASSED,stack=Math.round(avg*WD_LEFT),land=Math.round(actAll*1e6)+BACKLOG+stack,r=land/(T.tgt*1e6);return `<div class="card"><div class="k">${CM} 着地予測（数字上）</div><div class="v ${lv(r)}">${yen(land)}</div><div class="s">目標比 ${P(r)}<br>実績 ${yen(actAll*1e6)}<br>＋受注残 ${yen(BACKLOG)}<br>＋1日平均×残り${WD_LEFT}日 ${yen(stack)}</div></div>`})()}
  <div class="card"><div class="k">${CM} 着地予測（各部門の入力合計）</div><div class="v ${lv((T.fc+Y(oth.cur))/T.tgt)}">${M(T.fc+Y(oth.cur))}</div><div class="s">目標比 ${P((T.fc+Y(oth.cur))/T.tgt)}</div></div>
  <div class="card"><div class="k">期累計（10月〜）</div><div class="v ${lv(cum/cumT)}">${M(cum)}</div><div class="s">累計目標 ${M(cumT)}（${CM}は稼働日割り）・差 ${M(cum-cumT)}</div></div></div>
