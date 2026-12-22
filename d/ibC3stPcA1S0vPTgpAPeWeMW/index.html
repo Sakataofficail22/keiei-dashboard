@@ -276,12 +276,12 @@ document.getElementById("lpin").addEventListener("keydown",e=>{if(e.key==="Enter
 
 /* ===================== 描画 ===================== */
 function navBadge(id,bu){const c=openCount(S.tasks.filter(t=>t.bu!=="全員"&&(t.d.includes(id)||(t.d.length===0&&t.bu===bu))));return c.open?`<span class="tag ${c.over?"t-ng":"t-bl"}" title="未完了${c.open}件${c.over?`（期限超過${c.over}件）`:""}">${c.open}</span>`:"";}
-function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span><button data-t="all" class="${TAB==="all"?"on":""}">📊 全社売上</button><button data-t="prd" class="${TAB==="prd"?"on":""}">🍘 商品昨対</button><button data-t="tasks" class="${TAB==="tasks"?"on":""}">✅ タスク一覧${tc.open?`<span class="tag t-bl" title="未完了">${tc.open}</span>`:""}${tc.over?`<span class="tag t-ng" title="期限超過">${tc.over}</span>`:""}</button>`;let bu="";
+function nav(){const tc=openCount(S.tasks);let h=`<span class="grp">全社</span><button data-t="all" class="${TAB==="all"?"on":""}">📊 全社売上</button><button data-t="prd" class="${TAB==="prd"?"on":""}">🍘 商品昨対</button><button data-t="cust" class="${TAB==="cust"?"on":""}">🏢 取引先ランキング</button><button data-t="tasks" class="${TAB==="tasks"?"on":""}">✅ タスク一覧${tc.open?`<span class="tag t-bl" title="未完了">${tc.open}</span>`:""}${tc.over?`<span class="tag t-ng" title="期限超過">${tc.over}</span>`:""}</button>`;let bu="";
  DEPTS.forEach(d=>{if(d.bu!==bu){bu=d.bu;h+=`<span class="grp">${bu}</span>`}const r=stat(d).fr;h+=`<button data-t="${d.id}" class="${TAB===d.id?"on":""}">${d.name}${navBadge(d.id,d.bu)}<span class="dot" style="background:${col(r)}"></span></button>`});
  h+=`<span class="grp">開発部</span><button data-t="kaihatsu" class="${TAB==="kaihatsu"?"on":""}">開発${navBadge(DEV.id,"開発部")}</button>`;
  if(ME.admin)h+=`<span class="grp">管理</span><button data-t="admin" class="${TAB==="admin"?"on":""}">⚙️ 利用者・PIN</button>`;
  const n=document.getElementById("nav");n.innerHTML=h;n.querySelectorAll("button").forEach(b=>b.onclick=()=>{TAB=b.dataset.t;render();window.scrollTo(0,0)});}
-function render(){gClose();nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():TAB==="kaihatsu"?pageDev():TAB==="prd"?pagePrd():pageDept(deptOf(TAB));bind();}
+function render(){gClose();nav();const m=document.getElementById("main");m.className=TAB==="all"?"wide":"";m.innerHTML=TAB==="all"?pageAll():TAB==="tasks"?pageTasks():TAB==="admin"?pageAdmin():TAB==="mypin"?pageMyPin():TAB==="kaihatsu"?pageDev():TAB==="prd"?pagePrd():TAB==="cust"?`<h2>取引先ランキング</h2>`+custPanel():pageDept(deptOf(TAB));bind();}
 
 const OV={ // 61期シート「◇◇◇61期 目標＆ギャップ埋め一覧◇◇◇」上部の表とグラフ（円）
  tgt:[137750000,148350000,152650000,120250000,103150000,135250000,161850000,146250000,131650000,169350000,147350000,149450000],
@@ -451,7 +451,7 @@ function pagePrd(){const P=PRD,wh=P.wh.map(r=>({name:r[1],qa:r[2],a:r[3],qb:r[4]
  let h=`<h2>商品昨対</h2><div class="meta">${P.wfile?`卸・出荷：「${P.wfile}.xlsx」の商品別シート（今年 ${P.pa}／前年 ${P.pb}）<br>直営店：「商品別売上昨対 ${P.file}.xlsx」（${esc(P.dhead)}）。直営店の分は新しいファイルが出たら更新します`:`共有ドライブ「全社共有 › 前年売上対比実績 › ６１期 › 商品別売上昨対」の「商品別売上昨対 ${P.file}.xlsx」・今年 ${P.pa}／前年 ${P.pb}`}・単位 円</div>
  <div class="cards c4 c4b">${card(`卸・出荷（基幹システム）${P.wfile?"・"+P.pa.replace(/2026年|\s/g,""):""}`,P.wt[1],P.wt[3],`数量 ${P.wt[0].toLocaleString("ja-JP")}（前年 ${P.wt[2].toLocaleString("ja-JP")}）`)}${card(`直営店（本社・仙台・山形・秋田）${P.wfile?"・"+(P.dhead.match(/^[^　]+/)||[""])[0].replace(/2026年/,""):""}`,P.dt[1],P.dt[3],`点数 ${P.dt[0].toLocaleString("ja-JP")}（前年 ${P.dt[2].toLocaleString("ja-JP")}）`)}${P.wfile?"":card("合計（卸＋直営店）",P.wt[1]+P.dt[1],P.wt[3]+P.dt[3],"")}${P.gpt&&P.gpt[0]?`<div class="card"><div class="k">卸・出荷の平均粗利率</div><div class="v">${(P.gpt[1]/P.gpt[0]*100).toFixed(1)}%</div><div class="s">粗利 ${yen(P.gpt[1])} ÷ 純売上 ${yen(P.gpt[0])}<br>「商品別売上実績表」の合計</div></div>`:""}</div>
  <div class="panel"><h3>卸・出荷の商品別（商品別比較表）`+prdTable("wh",wh,true)+`<div class="src">金額は本体金額（税抜）。粗利率は同じファイルの「商品別売上」（上位品番）にある商品だけ表示しています。今年・前年とも金額0の商品は除いています。</div></div>
- <div class="panel"><h3>直営店の商品別（${esc(P.dhead)}）`+prdTable("ds",ds,false)+`<div class="src">直営店POSの売上点数・売上金額。今年・前年とも0の商品は除いています。</div></div>`+custPanel();
+ <div class="panel"><h3>直営店の商品別（${esc(P.dhead)}）`+prdTable("ds",ds,false)+`<div class="src">直営店POSの売上点数・売上金額。今年・前年とも0の商品は除いています。</div></div>`;
  return h;}
 function custPanel(){const C=CUST;if(!C||!C.m)return "";const yr=CP==="y",rows=(yr?C.y:C.m).map(r=>({name:r[0],tn:r[1],a:r[2],gp:r[3],b:r[4]}));
  const srt={amt:(a,b)=>b.a-a.a,up:(a,b)=>(b.a-b.b)-(a.a-a.b),dn:(a,b)=>(a.a-a.b)-(b.a-b.b)}[PS.cu];
