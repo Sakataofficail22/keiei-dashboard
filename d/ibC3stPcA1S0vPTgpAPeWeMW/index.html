@@ -245,7 +245,7 @@ document.addEventListener("keydown",e=>{if(e.key==="Escape")gClose();});
 const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,"0")}/${String(t.getDate()).padStart(2,"0")}`};
 // 日割り：11/13時点。稼働日ベースではなく暦日の単純比
 // 稼働日数＝土日と祝日を除いた平日（会社独自の休業日は含めていない）
-const HOLIDAYS=["2026-10-12","2026-11-03","2026-11-23","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23"];
+const HOLIDAYS=["2026-10-12","2026-11-03","2026-11-23","2026-12-28","2026-12-29","2026-12-30","2026-12-31","2027-01-01","2027-01-11","2027-02-11","2027-02-23","2027-03-22","2027-04-29","2027-05-03","2027-05-04","2027-05-05","2027-07-19","2027-08-11","2027-09-20","2027-09-23"];
 function workdays(y,m,from=1,to=31){let n=0;for(let d=from;d<=to;d++){const t=new Date(y,m-1,d);if(t.getMonth()!==m-1)break;const w=t.getDay();const k=`${y}-${String(m).padStart(2,"0")}-${String(d).padStart(2,"0")}`;if(w!==0&&w!==6&&!HOLIDAYS.includes(k))n++;}return n;}
 const WD_M=workdays(2026,12),WD_PASSED=workdays(2026,12,1,21),WD_LEFT=WD_M-WD_PASSED;
 // 日割りは稼働日ベース
