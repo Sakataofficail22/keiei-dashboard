@@ -241,7 +241,7 @@ function gOpen(id,anchor,editMode){gClose();const g=S.gai.find(x=>x.id==id);if(!
  const ec=p.querySelector("#gec");if(ec)ec.onclick=()=>gOpen(id,anchor,false);
  const dl=p.querySelector("#gdl");if(dl)dl.onclick=async()=>{if(dl.dataset.ok!=="1"){dl.dataset.ok="1";dl.textContent="もう一度押すと削除";return;}try{await rpc("smt_gai_delete",{p_token:TOKEN,p_id:g.id});S.gai=S.gai.filter(x=>x!==g);gClose();render();toast("削除しました");}catch(e){}};
  const es=p.querySelector("#ges");if(es)es.onclick=async()=>{const t=p.querySelector("#get").value,d=p.querySelector("#ged").value||g.d;es.disabled=true;try{await rpc("smt_gai_save",{p_token:TOKEN,p_id:g.id,p_dept:g.dept,p_d:d,p_t:t});gClose();await loadState();render();toast("保存しました");}catch(e){es.disabled=false}};}
-document.addEventListener("click",e=>{const p=document.getElementById("gpop");if(p&&!p.contains(e.target)&&!e.target.closest("[data-gv]"))gClose();});
+document.addEventListener("click",e=>{const p=document.getElementById("gpop");if(p&&!p.contains(e.target)&&!e.target.closest("[data-gv]")&&!e.target.closest("[data-dv]"))gClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")gClose();});
 const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,"0")}/${String(t.getDate()).padStart(2,"0")}`};
 // 日割り：11/13時点。稼働日ベースではなく暦日の単純比
@@ -411,9 +411,17 @@ function pageDept(d){
  return h+taskPanel(d,ed);}
 function dealRows(){const D=S.deals.filter(x=>x.k>=CUR&&x.k<12);const by=f=>MONTHS.map((_,k)=>{if(k<CUR)return null;const R=D.filter(x=>x.k===k&&f(x));return R.length?R.reduce((t,x)=>t+(x.amt||0),0):null});
  const all=by(()=>true),nw=by(x=>x.kind==="新規"),sp=by(x=>x.kind!=="新規"),tot=a=>a.reduce((t,v)=>t+(v||0),0);
- const c=(v,st)=>`<td class="num" style="${st}">${v==null?"":yen(v)}</td>`;
- const r=(lab,a,st,ls)=>`<tr class="${ls}"><td class="rl" style="${st}">${lab}</td>${a.map(v=>c(v,st)).join("")}<td class="num tot" style="${st}">${yen(tot(a))}</td></tr>`;
- return `\n   `+r("新規・スポット予測",all,"background:#fff7ed;color:#9a3412","b")+r("　うち新規",nw,"background:#fffbf5","")+r("　うちスポット",sp,"background:#fffbf5","");}
+ const c=(v,st,dv)=>`<td class="num" style="${st}">${v==null?"":`<span data-dv="${dv}" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px">${yen(v)}</span>`}</td>`;
+ const r=(lab,a,st,ls,f)=>`<tr class="${ls}"><td class="rl" style="${st}">${lab}</td>${a.map((v,k)=>c(v,st,k+":"+f)).join("")}${c(tot(a)||null,st,"-1:"+f).replace('class="num"','class="num tot"')}</tr>`;
+ return `\n   `+r("新規・スポット予測",all,"background:#fff7ed;color:#9a3412","b","all")+r("　うち新規",nw,"background:#fffbf5","","nw")+r("　うちスポット",sp,"background:#fffbf5","","sp");}
+function dOpen(key,anchor){gClose();const[ks,f]=key.split(":"),k=+ks;
+ const L=S.deals.filter(x=>x.k>=CUR&&x.k<12&&(k<0||x.k===k)&&(f==="all"||(f==="nw")===(x.kind==="新規"))).sort((a,b)=>a.k-b.k||(b.amt||0)-(a.amt||0));
+ const p=document.createElement("div");p.id="gpop";const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0);
+ const ttl=(k<0?`${MONTHS[CUR]}〜${MONTHS[11]}`:MONTHS[k])+"・"+({all:"新規・スポット",nw:"新規",sp:"スポット"})[f];
+ let h=`<div class="gh"><b>${ttl}</b><span>${L.length}件・${yen(sum(L))}</span><button class="gx" title="閉じる">×</button></div><table style="width:100%;font-size:13px"><tr>${k<0?"<th>月</th>":""}<th>部門</th><th>区分</th><th>案件</th><th class="num">金額</th></tr>`;
+ L.forEach(x=>{const d=deptOf(x.dept);h+=`<tr>${k<0?`<td class="meta">${MONTHS[x.k]}</td>`:""}<td>${esc(d?d.name:x.dept)}</td><td><span class="tag ${x.kind==="新規"?"t-bl":"t-wn"}">${esc(x.kind)}</span></td><td>${esc(x.name)}</td><td class="num">${x.amt!=null?yen(x.amt):"—"}</td></tr>`});
+ p.innerHTML=h+`</table>`;p.style.width="min(560px,94vw)";document.body.appendChild(p);
+ const r=anchor.getBoundingClientRect(),w=p.offsetWidth,hh=p.offsetHeight;let x=Math.min(r.left,innerWidth-w-8),y=r.bottom+6;if(y+hh>innerHeight-8)y=Math.max(8,r.top-hh-6);p.style.left=Math.max(8,x)+"px";p.style.top=y+"px";p.querySelector(".gx").onclick=gClose;}
 const KINDS=["新規","スポット"];const pAmt=v=>{v=String(v).trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));return v===""||isNaN(n)?null:n};
 function dealPanel(d,ed){const L=S.deals.filter(x=>x.dept===d.id&&x.k>=CUR);const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0);
  let h=`<div class="panel"><h3>今後の月別新規・スポット案件金額一覧<span class="r" style="font-weight:800">合計 ${yen(sum(L))}</span></h3><div class="tw"><table class="dl"><tr><th class="dk">区分</th><th>案件</th><th class="num">金額</th>${ed?"<th></th>":""}</tr>`;
@@ -481,6 +489,7 @@ function bind(){const m=document.getElementById("main");
  m.querySelectorAll("[data-go]").forEach(r=>r.onclick=()=>{TAB=r.dataset.go;render();window.scrollTo(0,0)});
  m.querySelectorAll("[data-tf]").forEach(b=>b.onclick=()=>{TF=b.dataset.tf;render()});
  m.querySelectorAll("[data-ps]").forEach(b=>b.onclick=()=>{const[k,v]=b.dataset.ps.split(":");PS[k]=v;render()});
+ m.querySelectorAll("[data-dv]").forEach(e=>e.onclick=()=>dOpen(e.dataset.dv,e));
  m.querySelectorAll("[data-cx]").forEach(r=>r.onclick=()=>{const k=r.dataset.cx;CX[k]=!CX[k];render()});
  m.querySelectorAll("[data-cp]").forEach(b=>b.onclick=()=>{CP=b.dataset.cp;render()});
  m.querySelectorAll("[data-pm]").forEach(b=>b.onclick=()=>{PM[b.dataset.pm]=!PM[b.dataset.pm];render()});
