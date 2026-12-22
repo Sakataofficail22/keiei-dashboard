@@ -413,7 +413,7 @@ function dealRows(){const D=S.deals.filter(x=>x.k>=CUR&&x.k<12);const by=f=>MONT
  const all=by(()=>true),nw=by(x=>x.kind==="新規"),sp=by(x=>x.kind!=="新規"),tot=a=>a.reduce((t,v)=>t+(v||0),0);
  const c=(v,st,dv)=>`<td class="num" style="${st}">${v==null?"":`<span data-dv="${dv}" style="cursor:pointer;text-decoration:underline dotted;text-underline-offset:3px">${yen(v)}</span>`}</td>`;
  const r=(lab,a,st,ls,f)=>`<tr class="${ls}"><td class="rl" style="${st}">${lab}</td>${a.map((v,k)=>c(v,st,k+":"+f)).join("")}${c(tot(a)||null,st,"-1:"+f).replace('class="num"','class="num tot"')}</tr>`;
- return `\n   `+r("新規・スポット予測",all,"background:#fff7ed;color:#9a3412","b","all")+r("　うち新規",nw,"background:#fffbf5","","nw")+r("　うちスポット",sp,"background:#fffbf5","","sp");}
+ return `\n   `+r("新規・スポット予測",all,"background:#fff7ed;color:#9a3412","b","all");}
 function dOpen(key,anchor){gClose();const[ks,f]=key.split(":"),k=+ks;
  const L=S.deals.filter(x=>x.k>=CUR&&x.k<12&&(k<0||x.k===k)&&(f==="all"||(f==="nw")===(x.kind==="新規"))).sort((a,b)=>a.k-b.k||(b.amt||0)-(a.amt||0));
  const p=document.createElement("div");p.id="gpop";const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0);
