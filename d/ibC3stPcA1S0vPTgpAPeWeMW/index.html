@@ -335,8 +335,8 @@ function overview(){
    const tg=OV.act.map((v,i)=>v==null?null:v-OV.tgt[i]);
    const cell=v=>`<td class="num" style="font-weight:700;color:${v==null?"":v<0?"#e11d48":"#059669"}">${v==null?"":yen(v)}</td>`;
    return `<tr class="b"><td class="rl">前年同月累計差額</td>${cum.map(cell).join("")}${cell(last).replace('class="num"','class="num tot"')}</tr>
-   <tr class="b"><td class="rl">目標差額（実績−目標）</td>${tg.map(cell).join("")}${cell(sum(tg)).replace('class="num"','class="num tot"')}</tr>`})()}
- </table></div></div><div class="src">61期シート上部のグラフと表をそのまま再現（${CM}の61期実績は受注残込みの当月確定売上）。「全社売上目標（上乗せ）」は、締めた月（現在は${MONTHS.slice(0,CLOSED).join("・")}）の目標差額を残りの月へ均等に上乗せした目標です（端数は最後の月で調整）。灰色の月は締め済み。合計欄は締めた月の実績＋残りの月の最新目標で、年間目標と一致します。差額の2行は61期の実績が出た月だけ計算し、合計欄は前年同月累計差額が最新月の累計、目標差額が実績月の合計です。</div></div>`;}
+   <tr class="b"><td class="rl">目標差額（実績−目標）</td>${tg.map(cell).join("")}${cell(sum(tg)).replace('class="num"','class="num tot"')}</tr>`+dealRows()})()}
+ </table></div></div><div class="src">61期シート上部のグラフと表をそのまま再現（${CM}の61期実績は受注残込みの当月確定売上）。「全社売上目標（上乗せ）」は、締めた月（現在は${MONTHS.slice(0,CLOSED).join("・")}）の目標差額を残りの月へ均等に上乗せした目標です（端数は最後の月で調整）。灰色の月は締め済み。合計欄は締めた月の実績＋残りの月の最新目標で、年間目標と一致します。差額の2行は61期の実績が出た月だけ計算し、合計欄は前年同月累計差額が最新月の累計、目標差額が実績月の合計です。「新規・スポット予測」は各部門ページの「今後の月別新規・スポット案件金額一覧」に入力された金額を、当月以降の月ごとに全部門分足したものです。</div></div>`;}
 function pageAll(){
  let T={tgt:0,act:0,fc:0,ly:0,oct:0,octT:0,lyM:0};const rows=DEPTS.map(d=>{const s=stat(d);T.tgt+=s.tgt;T.act+=s.act;T.fc+=s.fc||0;T.ly+=Y(d.lyTD||0);T.oct+=closedSum(d);T.octT+=closedTgt(d);T.lyM+=Y(d.lyM||0);return{d,s}});
  const oth=OTHER;const actAll=T.act+Y(oth.cur),lyAll=T.ly+Y(oth.lyTD),octAll=T.oct+Y(oth.oct)+(CLOSED>=2?Y(OTHER.nov):0);
@@ -409,6 +409,11 @@ function pageDept(d){
  <div class="grid2"> ${gBox(d.id,"概況（最新）",ed,"新しい概況を入力して保存すると、履歴に追加されます")}
  ${dealPanel(d,ed)}</div>`;
  return h+taskPanel(d,ed);}
+function dealRows(){const D=S.deals.filter(x=>x.k>=CUR&&x.k<12);const by=f=>MONTHS.map((_,k)=>{if(k<CUR)return null;const R=D.filter(x=>x.k===k&&f(x));return R.length?R.reduce((t,x)=>t+(x.amt||0),0):null});
+ const all=by(()=>true),nw=by(x=>x.kind==="新規"),sp=by(x=>x.kind!=="新規"),tot=a=>a.reduce((t,v)=>t+(v||0),0);
+ const c=(v,st)=>`<td class="num" style="${st}">${v==null?"":yen(v)}</td>`;
+ const r=(lab,a,st,ls)=>`<tr class="${ls}"><td class="rl" style="${st}">${lab}</td>${a.map(v=>c(v,st)).join("")}<td class="num tot" style="${st}">${yen(tot(a))}</td></tr>`;
+ return `\n   `+r("新規・スポット予測",all,"background:#fff7ed;color:#9a3412","b")+r("　うち新規",nw,"background:#fffbf5","")+r("　うちスポット",sp,"background:#fffbf5","");}
 const KINDS=["新規","スポット"];const pAmt=v=>{v=String(v).trim();const n=parseFloat(v.replace(/[,，¥円\s]/g,""));return v===""||isNaN(n)?null:n};
 function dealPanel(d,ed){const L=S.deals.filter(x=>x.dept===d.id&&x.k>=CUR);const sum=a=>a.reduce((t,x)=>t+(x.amt||0),0);
  let h=`<div class="panel"><h3>今後の月別新規・スポット案件金額一覧<span class="r" style="font-weight:800">合計 ${yen(sum(L))}</span></h3><div class="tw"><table class="dl"><tr><th class="dk">区分</th><th>案件</th><th class="num">金額</th>${ed?"<th></th>":""}</tr>`;
