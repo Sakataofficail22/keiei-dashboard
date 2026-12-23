@@ -15,3 +15,4 @@
 - 月が締まったら: `actual` に確定売上を1つ足し、`month.idx` を次の月へ進める（10月=0）
 - 月次決算書が来たら: `pl`、`deptPl`、`deptPlTotal`、`hr61` と、図 `#figpl` の src、出典欄の文
 - ⑤の暗号データ `V`・`LP`・`LB`・`LF` は従来と同じ場所・同じ形式
+- 取引先ランキング（`const CUST`）: 手で書き換えず、`python3 -I /mnt/project-files/sales-app/cust_to_dashboard.py <営業会議アプリのindex.html> <ダッシュボードのhtml>` で写す
