@@ -9,7 +9,7 @@
 <title>経営ダッシュボード 61期</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=BIZ+UDPGothic:wght@400;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+JP:wght@400;700&display=swap">
 <style>
 :root{
   --paper:#F5F7F7; --surface:#FFFFFF; --ink:#1E3135; --soft:#5C6C70; --line:#DDE4E5; --line2:#EDF1F1;
@@ -27,7 +27,7 @@
 *{box-sizing:border-box}
 html{scroll-padding-top:64px;-webkit-text-size-adjust:100%}
 html,body{margin:0;padding:0}
-body{background:var(--paper);color:var(--ink);font-family:'BIZ UDPGothic','Hiragino Sans','Yu Gothic','Meiryo',sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:64px}
+body{background:var(--paper);color:var(--ink);font-family:'Noto Sans JP','Hiragino Sans','Yu Gothic','Meiryo',sans-serif;font-size:14px;line-height:1.6;-webkit-font-smoothing:antialiased;padding-bottom:64px}
 .wrap{max-width:1120px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
 .tabular{font-variant-numeric:tabular-nums}
 header{display:flex;align-items:center;gap:20px;padding:28px 0 20px;flex-wrap:wrap}
@@ -469,7 +469,7 @@ $('lgcur').textContent=`61期 ${ML}（${M.asOf}までの売上）`;
   const d=M.sales-M.prevSame,pick=(d<0?items.filter(x=>x[1]<0):items.filter(x=>x[1]>0).reverse()).slice(0,2);
   const t2=`前年同期間より${oku(Math.abs(d))}${d<0?'少ない':'多い'}。${d<0?'減少':'増加'}が大きいのは${pick.map(x=>`${x[0]}（${oku(x[1])}）`).join('と')}。`;
   const t3=`${span}の目標に対して${pct(ytd,ytdT)}、前年の同じ月に対して${pct(ytd,ytdP)}。`;
-  const t4=`売上高が前年同月の${pct(PS[1],PS[2])}。損益分岐点比率は${D.pl.beRatio}%。`;
+  const t4=`売上高が前年同月の${pct(PS[1],PS[2])}。期首からの累計の損益分岐点比率は${D.pl.beRatio}%。`;
   $('digest').innerHTML=[['#s3',`${ML}の着地予測`,oku(landing),t1],['#s3',`${ML}の昨対比（${M.asOf}まで）`,pct(M.sales,M.prevSame),t2],['#s1',`期の実績累計（${span}確定）`,oku(ytd),t3],['#s2',`${D.pl.label}の営業損益`,oku(OP[1]*1e3),t4]]
    .map(x=>`<a href="${x[0]}"><div class="l">${x[1]}</div><div class="v tabular">${x[2]}</div><div class="t">${x[3]}</div></a>`).join('');
 })();
@@ -480,7 +480,7 @@ $('kpi').innerHTML=K('年間売上目標',yen(yTarget),'61期')
  +K(`実績累計（${span}確定）`,yen(ytd),`達成率 ${pct(ytd,yTarget)}<br>対60期 同じ月の累計比 ${pct(ytd,ytdP)}`)
  +K('目標差額',yen(ytd-yTarget),`残り${12-closed}か月の必要月平均<br>${yen((yTarget-ytd)/(12-closed))}`,'neg')
  +K('着地見込み（今期売上着地予測）',yen(ytd/closed*12),`参考値：確定した${span}の月平均 ${yen(ytd/closed)}×12`);
-const plCard=(l,r)=>`<div class="label">${l}（61期 ${D.pl.label}）</div><div class="value tabular">${yen(r[1]*1e3)}</div><div class="bigpct">売上高比 ${pct(r[1],PS[1])}</div><div class="sub">売上高 ${yen(PS[1]*1e3)}<br>前年同月 ${yen(r[2]*1e3)}</div>`;
+const plCard=(l,r)=>`<div class="label">${l}（61期 ${D.pl.label}）</div><div class="value tabular ${r[1]<0?'neg':''}">${yen(r[1]*1e3)}</div><div class="bigpct ${r[1]<0?'neg':''}">売上高比 ${r[1]<0?'▲':''}${pct(Math.abs(r[1]),PS[1])}</div><div class="sub">売上高 ${yen(PS[1]*1e3)}<br>前年同月 ${yen(r[2]*1e3)}</div>`;
 $('op').innerHTML=plCard('営業損益',OP);$('kj').innerHTML=plCard('経常利益',KJ);
 $('perhead').textContent=`61期 ${D.pl.label}の1か月・在籍${D.pl.headcount}人`;
 $('per').innerHTML=[['売上高',PS],['粗利益額',PL['粗利益']],['営業利益',OP]].map(([n,r])=>`<tr><td>1人当たり${n}</td>${td(yen(r[1]*1e3/D.pl.headcount))}</tr>`).join('');
