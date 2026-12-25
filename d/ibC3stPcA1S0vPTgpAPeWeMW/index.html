@@ -241,7 +241,7 @@ function gOpen(id,anchor,editMode){gClose();const g=S.gai.find(x=>x.id==id);if(!
  const ec=p.querySelector("#gec");if(ec)ec.onclick=()=>gOpen(id,anchor,false);
  const dl=p.querySelector("#gdl");if(dl)dl.onclick=async()=>{if(dl.dataset.ok!=="1"){dl.dataset.ok="1";dl.textContent="もう一度押すと削除";return;}try{await rpc("smt_gai_delete",{p_token:TOKEN,p_id:g.id});S.gai=S.gai.filter(x=>x!==g);gClose();render();toast("削除しました");}catch(e){}};
  const es=p.querySelector("#ges");if(es)es.onclick=async()=>{const t=p.querySelector("#get").value,d=p.querySelector("#ged").value||g.d;es.disabled=true;try{await rpc("smt_gai_save",{p_token:TOKEN,p_id:g.id,p_dept:g.dept,p_d:d,p_t:t});gClose();await loadState();render();toast("保存しました");}catch(e){es.disabled=false}};}
-document.addEventListener("click",e=>{const p=document.getElementById("gpop");if(p&&!p.contains(e.target)&&!e.target.closest("[data-gv]")&&!e.target.closest("[data-dv]"))gClose();});
+document.addEventListener("click",e=>{const p=document.getElementById("gpop");if(p&&e.target.isConnected&&!p.contains(e.target)&&!e.target.closest("[data-gv]")&&!e.target.closest("[data-dv]"))gClose();});
 document.addEventListener("keydown",e=>{if(e.key==="Escape")gClose();});
 const TODAYS=()=>{const t=new Date();return `${t.getFullYear()}/${String(t.getMonth()+1).padStart(2,"0")}/${String(t.getDate()).padStart(2,"0")}`};
 // 日割り：11/13時点。稼働日ベースではなく暦日の単純比
